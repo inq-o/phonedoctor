@@ -1,6 +1,6 @@
 # 원스토어 등록 준비 (T062·T063)
 
-조사일 2026-11-24. 근거는 [ONEconsole 개발자 가이드](https://onestore-dev.gitbook.io/dev)와 [Android 개발자 인증](https://developer.android.com/developer-verification). 등록 직전에 바뀐 곳이 없는지 다시 본다.
+조사일 2026-11-24. **출시: 2026-11-27 검증 승인·배포** — https://m.onestore.co.kr/v2/ko-kr/app/0001013583 근거는 [ONEconsole 개발자 가이드](https://onestore-dev.gitbook.io/dev)와 [Android 개발자 인증](https://developer.android.com/developer-verification). 등록 직전에 바뀐 곳이 없는지 다시 본다.
 
 ## 1. 심사(검증) 기준 점검 (T062)
 
@@ -35,7 +35,7 @@
 | 키워드 | 1~10개, 자동완성은 붙여 쓴 형태 | 광고앱, 광고차단, 시니어, 부모님폰, 휴대폰검사, 앱삭제, 광고알림 |
 | 권한설명 | 권한과 사용 목적, 설치 전 사용자에게 보임 | 3절 |
 | 연령등급 | IARC 설문 + 비게임은 "ONE store 앱 연령등급" 추가 ([연령등급](https://onestore-dev.gitbook.io/dev/docs/apps/product/common-info/age-rating.md)) | 전체이용가 예상(폭력·성적 내용·결제 없음) |
-| 판매자 정보 | 공식 E-mail·전화·웹사이트(필수 여부 미확인) | 판매자명·공식 메일·전화번호는 필수. 메일은 방침과 같은 것, 웹사이트(선택)는 레포 주소(GitHub Pages 첫 화면은 404) |
+| 판매자 정보 | 공식 E-mail·전화·웹사이트(필수 여부 미확인) | 판매자명·공식 메일·전화번호는 필수. 메일은 방침과 같은 것, 웹사이트(선택)는 레포 주소(GitHub Pages 첫 화면은 404). 판매자명은 개인 개발자도 상품별로 바꿀 수 있음(Apps > 상품현황 > 판매정보 > 판매자정보, [회원 FAQ](https://onestore-dev.gitbook.io/dev/help/faq/member)) → 2026-12-01 실명 대신 브랜드명으로 바꿈, 저장 즉시 반영. 판매자 신원 정보 자체는 전자상거래법상 비공개로 못 바꿈 |
 | 서명 | 5가지 중 선택 ([App 서명](https://onestore-dev.gitbook.io/dev/docs/apps/product/android/app-signing.md)) | **"앱 서명 사용 안함(서명 키를 등록하지 않고 서명한 APK를 등록합니다.)"**(콘솔 표기, 2026-11-26): App Check에 등록할 SHA-256과 Android 개발자 인증의 키 소유권 증명이 우리 키 하나로 끝남. AAB로 한 번 바꾸면 APK로 못 돌아감 |
 
 ## 3. 권한설명 초안
@@ -129,4 +129,4 @@
      ```
      광고를 띄우는 앱을 찾아 알려 주는 앱입니다. 사용 기록 접근 권한은 첫 실행 안내에 따라 설정에서 켜야 검사됩니다. 모든 앱 조회는 광고를 띄운 앱의 이름·아이콘 표시, 앱 삭제 요청은 안드로이드 삭제 화면을 열 때만 씁니다. 인터넷 권한이 없어 수집한 정보는 기기 밖으로 나가지 않습니다. 광고 앱이 없으면 홈에 '지금은 확인할 앱이 없어요'가 정상 표시입니다.
      ```
-4. (나중에) 릴리스 키 SHA-256을 Firebase에 등록(가족 연결을 출시 빌드에서 켤 때), 2027년 전 Android Developer Console 정식 배포 계정과 패키지 등록
+4. (나중에) 릴리스 키 SHA-256을 Firebase에 등록(가족 연결을 출시 빌드에서 켤 때), 가족 연결로 사용자끼리 정보를 주고받게 되면 IARC 연령등급 설문을 다시 함, 2027년 전 Android Developer Console 정식 배포 계정과 패키지 등록
