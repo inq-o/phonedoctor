@@ -538,6 +538,7 @@ private object FakeApps : InstalledApps {
 
 private class FakeAlertDao : AlertLocalDao {
     val rows = sortedMapOf<Long, AlertLocalEntity>()
+    override suspend fun uninstalledPackages(): List<String> = rows.values.filter { it.outcome == "UNINSTALLED" }.map { it.packageName }.distinct()
     private fun edit(id: Long, f: (AlertLocalEntity) -> AlertLocalEntity) {
         rows[id]?.let { rows[id] = f(it) }
     }

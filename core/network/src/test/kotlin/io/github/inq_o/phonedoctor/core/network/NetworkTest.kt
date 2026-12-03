@@ -11,6 +11,8 @@ import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceRegistration
 import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceRole
 import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceStatus
 import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceUpdate
+import io.github.inq_o.phonedoctor.core.network.model.NetworkDetectionItem
+import io.github.inq_o.phonedoctor.core.network.model.NetworkDetectionReport
 import io.github.inq_o.phonedoctor.core.network.model.NetworkFalsePositiveReport
 import io.github.inq_o.phonedoctor.core.network.model.NetworkInstallSource
 import io.github.inq_o.phonedoctor.core.network.model.NetworkLinkStatus
@@ -98,7 +100,10 @@ class RequestContractTest {
             "FalsePositiveReport", NetworkFalsePositiveReport.serializer(),
             NetworkFalsePositiveReport(NetworkAlertSource.SYMPTOM, "com.ad", 7, "ab".repeat(32), detectorVersion = "usage-v1"),
         )
+        check("DetectionReport", NetworkDetectionReport.serializer(), detections)
     }
+
+
 
     @Test
     fun `null 필드는 보내지 않고 기본값 kind는 보냄`() {
@@ -171,6 +176,19 @@ class RetrofitNetworkTest {
         // 다른 요청과 같은 값이 아닌, 한 번 쓰는 App Check 토큰
         assertEquals("app-check-once", req.headers["X-Firebase-AppCheck"])
         Contract.check("FalsePositiveReport", req.body!!.utf8())
+    }
+
+    @Test
+    fun `감지 통계도 로그인 토큰 없이 App Check만`() = runTest {
+        server.enqueue(MockResponse.Builder().code(202).build())
+        network.reportDetections(detections)
+        val req = server.takeRequest()
+        assertEquals("/v1/feedback/detections", req.url.encodedPath)
+        assertEquals(null, req.headers["Authorization"])
+        assertEquals(null, req.headers["X-PhoneDoctor-Anonymous"])
+        assertEquals(null, req.headers["Idempotency-Key"])
+        assertEquals("app-check-once", req.headers["X-Firebase-AppCheck"])
+        Contract.check("DetectionReport", req.body!!.utf8())
     }
 
     @Test
@@ -359,3 +377,10 @@ private class FakeTokens : AuthTokens {
         return "app-check-once"
     }
 }
+
+private val detections = NetworkDetectionReport(
+    detectorVersion = "usage-fx0-r7",
+    manufacturer = "samsung",
+    sdkInt = 34,
+    items = listOf(NetworkDetectionItem("com.kakao.talk", 7, "ab".repeat(32), "com.kakao.talk.vox.VoxActivity", 1, removed = false)),
+)

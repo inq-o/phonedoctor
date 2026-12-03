@@ -20,6 +20,7 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
+import io.github.inq_o.phonedoctor.core.data.DetectionStatsRepository
 import io.github.inq_o.phonedoctor.core.data.ScanScheduler
 import io.github.inq_o.phonedoctor.core.network.FamilyFeature
 import javax.inject.Inject
@@ -32,6 +33,9 @@ class PhoneDoctor : Application(), Configuration.Provider {
     @Inject
     lateinit var scanScheduler: ScanScheduler
 
+    @Inject
+    lateinit var detectionStats: DetectionStatsRepository
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -39,7 +43,9 @@ class PhoneDoctor : Application(), Configuration.Provider {
         super.onCreate()
         // 주기 검사는 앱 프로세스가 처음 뜰 때 건다. 한 번도 열지 않은 앱은 작업 할당량이 없어 첫 실행이 필요하다
         scanScheduler.ensurePeriodic()
-        // 가족 연결 서버 요청에 붙일 App Check 공급자. 설치만 하고, 서버 통신은 연결을 시작할 때 처음 한다
+        // 서버 요청(가족 연결·감지 통계)에 붙일 App Check 공급자. 설치만 하고, 서버 통신은 연결을 시작하거나 판정 개선 돕기를 켰을 때 처음 한다
         FamilyFeature.install(this)
+        // 판정 개선 돕기: 하루 한 번 작업만 걸어 둔다. 사용자가 켜지 않았으면 작업이 아무것도 보내지 않고 끝난다
+        detectionStats.ensureScheduled()
     }
 }

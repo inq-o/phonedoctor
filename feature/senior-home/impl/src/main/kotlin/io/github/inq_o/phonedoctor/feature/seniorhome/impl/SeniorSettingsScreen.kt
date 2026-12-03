@@ -73,6 +73,7 @@ fun SeniorSettingsScreen(
         modifier = modifier,
         onBlockUnknownSources = viewModel::setUnknownSourcesBlocked,
         onUnsuspend = viewModel::unsuspend,
+        onStatsChange = viewModel::setStatsEnabled,
     )
     LifecycleResumeEffect(Unit) {
         viewModel.refreshStrongMode()
@@ -102,6 +103,7 @@ internal fun SeniorSettingsScreen(
     modifier: Modifier = Modifier,
     onBlockUnknownSources: (Boolean) -> Unit = {},
     onUnsuspend: (String) -> Unit = {},
+    onStatsChange: (Boolean) -> Unit = {},
 ) {
     var renaming by rememberSaveable { mutableStateOf(false) }
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
@@ -161,6 +163,25 @@ internal fun SeniorSettingsScreen(
                             PdOutlinedButton(stringResource(R.string.feature_senior_home_impl_settings_strong_unsuspend, app.label), { onUnsuspend(app.packageName) })
                         }
                     }
+                }
+            }
+            if (state.statsAvailable) {
+                // 판정 개선 돕기: 기본 끔. 익명 감지 통계 (docs/privacy-policy.md 0.2)
+                Section(stringResource(R.string.feature_senior_home_impl_settings_stats_title)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            .toggleable(value = state.statsEnabled, role = Role.Switch, onValueChange = onStatsChange),
+                    ) {
+                        Text(
+                            stringResource(R.string.feature_senior_home_impl_settings_stats_switch),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Switch(checked = state.statsEnabled, onCheckedChange = null)
+                    }
+                    Body(stringResource(R.string.feature_senior_home_impl_settings_stats_body))
                 }
             }
             Section(stringResource(R.string.feature_senior_home_impl_settings_text_title)) {

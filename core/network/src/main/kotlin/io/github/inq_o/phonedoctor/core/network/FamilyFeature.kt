@@ -17,7 +17,15 @@ object FamilyFeature {
      * 설치만 하고 토큰은 첫 요청 때 받는다(연결 전 서버 전송 없음). 꺼진 빌드이거나 Firebase 설정(google-services.json) 없이 빌드했으면 아무것도 안 한다
      */
     fun install(context: Context) {
-        if (!isAvailable(context)) return
+        if (!isAvailable(context) && !StatsFeature.isAvailable(context)) return
         FirebaseAppCheck.getInstance().installAppCheckProviderFactory(appCheckProviderFactory())
     }
+}
+
+/** 판정 개선 돕기(감지 통계 익명 보고). 가족 연결과 따로 켠다: 출시 빌드도 켬, 사용자가 동의해야 보냄 */
+object StatsFeature {
+    const val ENABLED: Boolean = BuildConfig.STATS_ENABLED
+
+    /** 켜진 빌드이고 Firebase 설정(App Check)을 넣고 빌드했는지. 설정 없는 빌드(CI)에서는 화면에 보이지 않는다 */
+    fun isAvailable(context: Context): Boolean = ENABLED && FirebaseApp.getApps(context).isNotEmpty()
 }

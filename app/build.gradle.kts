@@ -31,8 +31,8 @@ if (file("google-services.json").exists()) {
 android {
     defaultConfig {
         applicationId = "io.github.inq_o.phonedoctor"
-        versionCode = 1
-        versionName = "0.1.0" // X.Y.Z; X = Major, Y = minor, Z = Patch level
+        versionCode = 2
+        versionName = "0.2.0" // X.Y.Z; X = Major, Y = minor, Z = Patch level
 
         // Custom test runner to set up Hilt dependency graph
         testInstrumentationRunner = "io.github.inq_o.phonedoctor.core.testing.HiltTestRunner"
@@ -80,7 +80,7 @@ android {
     namespace = "io.github.inq_o.phonedoctor"
 }
 
-// 출시 빌드가 지금 시행 중인 개인정보처리방침(인터넷 권한 없음)을 지키는지 확인한다. CI가 돌리는 ./gradlew test에 건다
+// 출시 빌드가 지금 시행 중인 개인정보처리방침(0.2: 인터넷은 판정 개선 돕기를 켠 경우의 익명 통계만, 푸시 없음)을 지키는지 확인한다. CI가 돌리는 ./gradlew test에 건다
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         val manifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST)
@@ -88,8 +88,8 @@ androidComponents {
             inputs.file(manifest)
             doLast {
                 val text = manifest.get().asFile.readText()
+                // 인터넷은 판정 개선 돕기(익명 감지 통계) 때문에 둔다. 푸시(FCM)는 가족 연결 판에서만
                 val banned = listOf(
-                    "android.permission.INTERNET",
                     "com.google.android.c2dm.permission.RECEIVE",
                     "com.google.android.providers.gsf.permission.READ_GSERVICES",
                 )

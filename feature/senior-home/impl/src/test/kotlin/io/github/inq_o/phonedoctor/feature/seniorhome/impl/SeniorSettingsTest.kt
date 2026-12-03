@@ -1,5 +1,6 @@
 package io.github.inq_o.phonedoctor.feature.seniorhome.impl
 
+import io.github.inq_o.phonedoctor.core.data.DetectionStatsSettings
 import io.github.inq_o.phonedoctor.core.data.FamilyRepository
 import io.github.inq_o.phonedoctor.core.model.AppIdentity
 import io.github.inq_o.phonedoctor.core.model.DeviceRole
@@ -37,7 +38,7 @@ class SeniorSettingsTest {
 
     @Test
     fun strongModeIsHiddenUnlessDeviceOwner() = runTest(dispatcher) {
-        val vm = SeniorSettingsViewModel(family, strong, apps).also { it.io = dispatcher }
+        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats()).also { it.io = dispatcher }
         vm.refreshStrongMode()
         advanceUntilIdle()
         assertNull(vm.uiState.value.strongMode)
@@ -47,7 +48,7 @@ class SeniorSettingsTest {
     fun strongModeListsSuspendedAppsAndTogglesInstallBlock() = runTest(dispatcher) {
         strong.active = true
         strong.suspended += listOf("com.ad", "com.gone")
-        val vm = SeniorSettingsViewModel(family, strong, apps).also { it.io = dispatcher }
+        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats()).also { it.io = dispatcher }
         vm.refreshStrongMode()
         advanceUntilIdle()
         val ui = vm.uiState.value.strongMode!!
@@ -69,7 +70,7 @@ class SeniorSettingsTest {
 
     @Test
     fun renameTrimsAndRejectsBadLengths() = runTest(dispatcher) {
-        val vm = SeniorSettingsViewModel(family, strong, apps)
+        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats())
         advanceUntilIdle()
         assertNull(vm.uiState.value.displayName)
         vm.rename("   ")
@@ -84,7 +85,7 @@ class SeniorSettingsTest {
 
     @Test
     fun deleteRunsOnceAndReportsFailures() = runTest(dispatcher) {
-        val vm = SeniorSettingsViewModel(family, strong, apps)
+        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats())
         val gate = CompletableDeferred<Unit>().also { family.gate = it }
         vm.deleteAll()
         vm.deleteAll()
@@ -110,7 +111,7 @@ class SeniorSettingsTest {
     @Test
     fun releaseBuildHidesFamilySettings() {
         family.available = false
-        assertFalse(SeniorSettingsViewModel(family, strong, apps).uiState.value.familyAvailable)
+        assertFalse(SeniorSettingsViewModel(family, strong, apps, SettingsStats()).uiState.value.familyAvailable)
     }
 
     private class SettingsFamily : FamilyRepository {
@@ -175,3 +176,12 @@ private class LabelApps(private val labels: Map<String, String>) : InstalledApps
     override fun details(packageName: String): AppDetails? = null
 }
 
+
+private class SettingsStats(override val available: Boolean = false) : DetectionStatsSettings {
+    override val enabled = MutableStateFlow(false)
+    override val asked = MutableStateFlow(false)
+    override suspend fun setEnabled(on: Boolean) {
+        enabled.value = on
+        asked.value = true
+    }
+}

@@ -178,6 +178,27 @@ class UserPreferences @Inject constructor(private val store: DataStore<Preferenc
         store.edit { it[DISCLOSURE_VERSION] = version }
     }
 
+    /**
+     * 판정 개선 돕기: 쓰지 않았는데 화면에 뜬 기록을 하루치씩 익명으로 보낼지 (기본 끔, 사용자가 켬).
+     * [detectionStatsAsked]는 첫 실행 안내에서 한 번 물었는지 (답이 무엇이든)
+     */
+    val detectionStats: Flow<Boolean> = store.data.map { it[DETECTION_STATS] ?: false }
+    val detectionStatsAsked: Flow<Boolean> = store.data.map { it[DETECTION_STATS_ASKED] ?: false }
+
+    suspend fun setDetectionStats(enabled: Boolean) {
+        store.edit {
+            it[DETECTION_STATS] = enabled
+            it[DETECTION_STATS_ASKED] = true
+        }
+    }
+
+    /** 감지 통계를 보낸 마지막 날 (yyyy-MM-dd, 기기 시간대). 없으면 아직 안 보냄 */
+    val detectionStatsSentThrough: Flow<String?> = store.data.map { it[DETECTION_STATS_SENT_THROUGH] }
+
+    suspend fun setDetectionStatsSentThrough(date: String) {
+        store.edit { it[DETECTION_STATS_SENT_THROUGH] = date }
+    }
+
     private companion object {
         const val PHONE_NAME_PREFIX = "phoneName."
         val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")
@@ -195,6 +216,9 @@ class UserPreferences @Inject constructor(private val store: DataStore<Preferenc
         val FALSE_POSITIVE_FEEDBACK = booleanPreferencesKey("falsePositiveFeedback")
         val REPORTED_FALSE_POSITIVES = stringSetPreferencesKey("reportedFalsePositives")
         val FALSE_POSITIVE_GENERATION = longPreferencesKey("falsePositiveGeneration")
+        val DETECTION_STATS = booleanPreferencesKey("detectionStats")
+        val DETECTION_STATS_ASKED = booleanPreferencesKey("detectionStatsAsked")
+        val DETECTION_STATS_SENT_THROUGH = stringPreferencesKey("detectionStatsSentThrough")
         const val REPORTED_MAX = 500
     }
 }

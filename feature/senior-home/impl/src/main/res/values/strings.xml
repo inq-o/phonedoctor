@@ -20,6 +20,9 @@
     <string name="feature_senior_home_impl_settings_strong_none">가족이 지우자고 한 앱은 바로 멈춰요. 지금 멈춘 앱은 없어요.</string>
     <string name="feature_senior_home_impl_settings_strong_suspended">가족이 지우자고 해서 멈춘 앱이에요. 다시 쓰려면 눌러 주세요.</string>
     <string name="feature_senior_home_impl_settings_strong_unsuspend">%1$s 다시 쓰기</string>
+    <string name="feature_senior_home_impl_settings_stats_title">판정 개선 돕기</string>
+    <string name="feature_senior_home_impl_settings_stats_switch">감지 기록을 익명으로 보내기</string>
+    <string name="feature_senior_home_impl_settings_stats_body">쓰지 않았는데 화면에 뜬 앱의 이름·화면 이름·횟수를 하루 한 번 보내요. 누가 보냈는지는 남지 않고, 사진·문자·연락처·위치는 보내지 않아요. 켜면 최근 7일 기록부터 보내요.</string>
     <string name="feature_senior_home_impl_settings_text_title">글자 크기</string>
     <string name="feature_senior_home_impl_settings_text_sample">글자가 작으면 폰 설정에서 키울 수 있어요. 폰주치의도 그 크기를 따라가요.</string>
     <string name="feature_senior_home_impl_settings_text_open">글자 크기 설정 열기</string>

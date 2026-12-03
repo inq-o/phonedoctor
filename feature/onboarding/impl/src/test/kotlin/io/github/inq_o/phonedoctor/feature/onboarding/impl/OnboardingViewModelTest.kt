@@ -37,8 +37,23 @@ class OnboardingViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun vm(familyAvailable: Boolean, siteAlerts: Boolean = false) =
-        OnboardingViewModel(FakeUsageAccess(), FakeNotifier(), settings, scheduler, FakeFamily(familyAvailable), siteAlerts)
+    private val stats = FakeStats()
+
+    private fun vm(familyAvailable: Boolean, siteAlerts: Boolean = false, statsAvailable: Boolean = false) =
+        OnboardingViewModel(FakeUsageAccess(), FakeNotifier(), settings, scheduler, FakeFamily(familyAvailable), siteAlerts, stats.also { it.available = statsAvailable })
+
+    @Test
+    fun statsStepAfterUsageAccessOnlyWhenAvailableAndAnswerIsSaved() = runTest(dispatcher) {
+        assertTrue(OnboardingStep.DETECTION_STATS !in vm(familyAvailable = false).uiState.value.steps)
+        val model = vm(familyAvailable = false, statsAvailable = true)
+        val steps = model.uiState.value.steps
+        assertEquals(steps.indexOf(OnboardingStep.USAGE_ACCESS) + 1, steps.indexOf(OnboardingStep.DETECTION_STATS))
+        repeat(steps.indexOf(OnboardingStep.DETECTION_STATS)) { model.next() }
+        model.answerStats(true)
+        advanceUntilIdle()
+        assertTrue(stats.enabled.value)
+        assertTrue(stats.asked.value)
+    }
 
     @Test
     fun notificationAccessStepOnlyWhenSiteAlertsAreOnAndBeforeFamily() {
@@ -161,5 +176,15 @@ class OnboardingViewModelTest {
         override val notifyCaution: Flow<Boolean> = flowOf(false)
         override suspend fun setNotifyCaution(enabled: Boolean) = Unit
         override suspend fun reauthenticateGuardian(googleIdToken: String) = Unit
+    }
+}
+
+private class FakeStats : io.github.inq_o.phonedoctor.core.data.DetectionStatsSettings {
+    override var available: Boolean = false
+    override val enabled = kotlinx.coroutines.flow.MutableStateFlow(false)
+    override val asked = kotlinx.coroutines.flow.MutableStateFlow(false)
+    override suspend fun setEnabled(on: Boolean) {
+        enabled.value = on
+        asked.value = true
     }
 }

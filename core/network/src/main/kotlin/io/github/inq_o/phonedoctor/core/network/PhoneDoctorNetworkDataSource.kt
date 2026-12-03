@@ -9,6 +9,7 @@ import io.github.inq_o.phonedoctor.core.network.model.NetworkDevice
 import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceRegistration
 import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceStatus
 import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceUpdate
+import io.github.inq_o.phonedoctor.core.network.model.NetworkDetectionReport
 import io.github.inq_o.phonedoctor.core.network.model.NetworkFalsePositiveReport
 import io.github.inq_o.phonedoctor.core.network.model.NetworkLink
 import io.github.inq_o.phonedoctor.core.network.model.NetworkLinkStatus
@@ -44,4 +45,7 @@ interface PhoneDoctorNetworkDataSource {
 
     /** 오탐 익명 신고 (US7). 로그인 토큰 없이 App Check만 붙는다. 서버는 기기를 남기지 않고 횟수만 센다 */
     suspend fun reportFalsePositive(body: NetworkFalsePositiveReport)
+
+    /** 감지 통계 익명 보고 (판정 개선 돕기). 로그인 토큰 없이 App Check만. 서버는 기기를 남기지 않고 더하기만 한다 */
+    suspend fun reportDetections(body: NetworkDetectionReport): Unit = throw UnsupportedOperationException("reportDetections")
 }
