@@ -69,8 +69,8 @@ val FirebaseAuthPlugin = createRouteScopedPlugin("FirebaseAuth", ::AuthConfig) {
     val deps = pluginConfig.deps
     onCall { call ->
         val appCheck = call.request.headers["X-Firebase-AppCheck"]
-        // 오탐 익명 신고는 App Check만: 로그인 토큰을 보내도 보지 않는다 (누가 보냈는지 남기지 않게, openapi security)
-        if (call.request.path() == FALSE_POSITIVE_PATH) {
+        // 익명 경로(오탐 신고·감지 통계)는 App Check만: 로그인 토큰을 보내도 보지 않는다 (누가 보냈는지 남기지 않게, openapi security)
+        if (call.request.path() == FALSE_POSITIVE_PATH || call.request.path() == DETECTIONS_PATH) {
             if (appCheck.isNullOrEmpty()) throw unauthorized("app-check-missing", "App Check 토큰이 없음")
             if (!withContext(Dispatchers.IO) { deps.verifier.verifyAppCheck(appCheck) }) {
                 throw unauthorized("app-check-invalid", "App Check 토큰이 유효하지 않음")
