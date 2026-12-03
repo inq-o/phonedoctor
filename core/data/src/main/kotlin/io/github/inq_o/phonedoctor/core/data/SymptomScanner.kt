@@ -121,7 +121,9 @@ class SymptomScanner @Inject constructor(
             val result = Detector.processQuery(state, UsageQuery(clock.wall, clock.elapsed, clock.bootCount, events), snapshot)
 
             val rows = if (warmup) emptyList() else result.rows
-            val ads = rows.filter { it.outcome == Outcome.AD }
+            // 알림을 눌러 뜬 화면은 세지 않는다 (판정기는 앞 3초의 상호작용만 봄. 잠금 화면 알림·갤럭시의 늦은 기록을 여기서 거름)
+            val interactions = events.orEmpty().filter { it.type == Detector.USER_INTERACTION }.groupBy({ it.pkg }, { it.ts })
+            val ads = rows.filter { it.outcome == Outcome.AD }.filterNot { SymptomPolicy.tapped(it.ts, interactions[it.pkg].orEmpty()) }
             // 판정할 때 설치돼 있던 판이 확인된 것만 앱에 귀속한다. 그사이 지워졌거나 업데이트된 앱의 전환은 버린다
             val attributable = ads.filter { it.metaValidity == MetaValidity.VERIFIED && it.pkg != installedApps.ownPackageName }
             val identities = attributable.map { it.pkg }.distinct().associateWith { installedApps.identity(it) }
@@ -189,8 +191,7 @@ class SymptomScanner @Inject constructor(
         allowDao.allowedAt(app.packageName, app.signingCertSha256, app.versionCode)?.let { return notice(app, existing, it, now) }
         val open = existing?.takeIf { it.status == AlertStatus.OPEN.name }
         val since = open?.openedDate ?: firstNewDate
-        val days = symptomDao.dailyCounts(app.packageName, app.signingCertSha256, app.versionCode, since)
-            .map { DayEvidence(it.localDate, it.count, it.firstAt, it.lastAt) }
+        val days = SymptomPolicy.days(symptomDao.times(app.packageName, app.signingCertSha256, app.versionCode, since))
         val known = existing?.let {
             val closedDate = if (it.status == AlertStatus.OPEN.name) null else Instant.ofEpochMilli(it.updatedAt).atZone(ZoneId.systemDefault()).toLocalDate().toString()
             ExistingAlert(AlertStatus.valueOf(it.status), it.outcome?.let(AlertOutcome::valueOf), it.date, it.openedDate, it.updatedAt, closedDate)
@@ -236,9 +237,8 @@ class SymptomScanner @Inject constructor(
         if (existing?.kind == KIND_NOTICE) return null
         // 허용 결과를 아직 서버에 못 보냈으면 그 줄을 덮지 않는다 (보낸 뒤 다음 검사에서)
         if (existing != null && existing.serverAlertId != null && !existing.outcomeSent) return null
-        val e = symptomDao.dailyCountsAfter(app.packageName, app.signingCertSha256, app.versionCode, allowedAt)
-            .map { DayEvidence(it.localDate, it.count, it.firstAt, it.lastAt) }
-            .lastOrNull { it.count >= SymptomPolicy.DAILY_THRESHOLD } ?: return null
+        val e = SymptomPolicy.days(symptomDao.timesAfter(app.packageName, app.signingCertSha256, app.versionCode, allowedAt))
+            .lastOrNull(SymptomPolicy::qualifies) ?: return null
         val label = installedApps.label(app.packageName) ?: existing?.label ?: app.packageName
         // 시니어 화면의 열린 요청 목록에는 넣지 않는다(닫힌 상태, 결과는 허용)
         val entity = (existing ?: AlertLocalEntity(

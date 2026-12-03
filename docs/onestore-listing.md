@@ -158,3 +158,14 @@
 2. Firebase 콘솔 → 프로젝트 설정 → Android 앱에 **릴리스 키 SHA-256** 등록(App Check Play Integrity가 출시 빌드 토큰을 발급하려면 필요). 값은 `apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk`
 3. `./gradlew :app:assembleRelease` (google-services.json이 있는 맥에서) → ONEconsole에 새 바이너리, 위 권한설명·수집정보·업데이트 내역 입력 → 검증요청
 4. IARC: 사용자끼리 정보를 주고받지 않고 위치를 보내지 않으므로 설문 답은 그대로일 것으로 봄. 콘솔이 다시 묻으면 같은 답
+
+## 8. 0.2.1 업데이트 (2026-12-03, 알림 기준 개정)
+
+바뀐 것: 확인 요청 기준을 "하루 3번"에서 "10분 안에 3번 · 광고 회사 화면 하루 2번 · 하루 10번"으로, 알림을 눌러 뜬 화면은 세지 않음(`docs/measurements/2026-12-03-real-phone-false-positives.md`). 권한·수집 정보는 0.2.0과 같음. versionCode 3.
+
+업데이트 내역 (사용자에게 보이는 글)
+
+> - 전화가 오거나 알림을 눌러 뜬 화면을 광고로 세지 않아요.
+> - 짧은 시간에 여러 번 뜨거나 광고 화면으로 뜬 앱만 확인을 요청해요.
+
+검증 시 참고사항: 0.2.0 참고사항 그대로 쓰고 끝에 "0.2.1은 광고 판정 기준만 바뀌었습니다."를 붙인다.

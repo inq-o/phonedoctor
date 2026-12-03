@@ -70,14 +70,16 @@ class DefaultSymptomRepository @Inject constructor(
     override fun recentScans(limit: Int): Flow<List<ScanRun>> = scanRunDao.observeRecent(limit).map { list -> list.map { it.toModel() } }
 
     override fun dailyCounts(days: Long): Flow<List<DailyAppCount>> =
-        symptomDao.observeDailyCounts(LocalDate.now().minusDays(days - 1).toString())
+        symptomDao.observeTimes(LocalDate.now().minusDays(days - 1).toString())
             .map { list ->
                 // 이미 지운 앱은 이름을 읽을 수 없어 확인 요청에 남긴 이름을 쓴다
                 val saved = alertDao.all().associate { it.packageName to it.label }
-                list.map {
-                    val label = installedApps.label(it.packageName) ?: saved[it.packageName] ?: it.packageName
-                    DailyAppCount(it.packageName, label, it.localDate, it.count)
-                }
+                list.groupBy { Triple(it.packageName, it.signingCertSha256, it.versionCode) }
+                    .flatMap { (app, times) ->
+                        val label = installedApps.label(app.first) ?: saved[app.first] ?: app.first
+                        SymptomPolicy.days(times).map { DailyAppCount(app.first, label, it.date, it.count, SymptomPolicy.qualifies(it)) }
+                    }
+                    .sortedWith(compareByDescending<DailyAppCount> { it.date }.thenByDescending { it.count })
             }
             .flowOn(Dispatchers.IO)
 

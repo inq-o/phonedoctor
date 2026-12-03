@@ -30,14 +30,14 @@ data class SymptomEventEntity(
     val detectorVersion: String,
 )
 
-data class DailySymptomCount(
+/** 광고로 센 전환 1건의 날짜·시각·화면 (알림 기준 계산용: 짧은 시간 반복, 광고 화면) */
+data class SymptomTime(
     val packageName: String,
     val signingCertSha256: String,
     val versionCode: Long,
     val localDate: String,
-    @ColumnInfo(name = "n") val count: Int,
-    val firstAt: Long,
-    val lastAt: Long,
+    val resumedAt: Long,
+    val className: String,
 )
 
 /** 하루 동안 한 앱의 한 화면이 쓰지 않았는데 뜬 횟수 (감지 통계용) */
@@ -63,29 +63,26 @@ interface SymptomEventDao {
     suspend fun insert(events: List<SymptomEventEntity>)
 
     @Query(
-        "SELECT packageName, signingCertSha256, versionCode, localDate, COUNT(*) AS n, " +
-            "MIN(resumedAt) AS firstAt, MAX(resumedAt) AS lastAt FROM symptom_event " +
+        "SELECT packageName, signingCertSha256, versionCode, localDate, resumedAt, className FROM symptom_event " +
             "WHERE packageName = :packageName AND signingCertSha256 = :cert AND versionCode = :versionCode " +
-            "AND localDate >= :sinceDate GROUP BY localDate ORDER BY localDate",
+            "AND localDate >= :sinceDate ORDER BY resumedAt",
     )
-    suspend fun dailyCounts(packageName: String, cert: String, versionCode: Long, sinceDate: String): List<DailySymptomCount>
+    suspend fun times(packageName: String, cert: String, versionCode: Long, sinceDate: String): List<SymptomTime>
 
-    /** [after] 뒤의 전환만 센 하루 횟수 (보호자가 허용한 뒤에 생긴 근거) */
+    /** [after] 뒤의 전환만 (보호자가 허용한 뒤에 생긴 근거) */
     @Query(
-        "SELECT packageName, signingCertSha256, versionCode, localDate, COUNT(*) AS n, " +
-            "MIN(resumedAt) AS firstAt, MAX(resumedAt) AS lastAt FROM symptom_event " +
+        "SELECT packageName, signingCertSha256, versionCode, localDate, resumedAt, className FROM symptom_event " +
             "WHERE packageName = :packageName AND signingCertSha256 = :cert AND versionCode = :versionCode " +
-            "AND resumedAt > :after GROUP BY localDate ORDER BY localDate",
+            "AND resumedAt > :after ORDER BY resumedAt",
     )
-    suspend fun dailyCountsAfter(packageName: String, cert: String, versionCode: Long, after: Long): List<DailySymptomCount>
+    suspend fun timesAfter(packageName: String, cert: String, versionCode: Long, after: Long): List<SymptomTime>
 
+    /** 검사 기록 화면: 최근 며칠의 전환 전부 (앱·날짜별로 묶는 건 SymptomPolicy) */
     @Query(
-        "SELECT packageName, signingCertSha256, versionCode, localDate, COUNT(*) AS n, " +
-            "MIN(resumedAt) AS firstAt, MAX(resumedAt) AS lastAt FROM symptom_event " +
-            "WHERE localDate >= :sinceDate GROUP BY packageName, signingCertSha256, versionCode, localDate " +
-            "ORDER BY localDate DESC, n DESC",
+        "SELECT packageName, signingCertSha256, versionCode, localDate, resumedAt, className FROM symptom_event " +
+            "WHERE localDate >= :sinceDate ORDER BY resumedAt",
     )
-    fun observeDailyCounts(sinceDate: String): Flow<List<DailySymptomCount>>
+    fun observeTimes(sinceDate: String): Flow<List<SymptomTime>>
 
     @Query("DELETE FROM symptom_event WHERE resumedAt < :before")
     suspend fun deleteOlderThan(before: Long)
