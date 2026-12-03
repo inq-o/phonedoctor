@@ -100,6 +100,7 @@ fun Application.module(deps: Deps) {
             pairingRoutes(deps)
             alertRoutes(deps)
             feedbackRoutes(deps)
+            detectionRoutes(deps)
         }
     }
 }

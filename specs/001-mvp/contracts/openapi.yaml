@@ -36,7 +36,7 @@ tags:
   - name: alerts
     description: 승인 요청(설치 시점 판정 또는 증상 감지)과 응답
   - name: feedback
-    description: 오탐 익명 신고
+    description: 오탐 익명 신고·감지 통계 익명 보고
   - name: models
     description: 온디바이스 모델 배포 메타데이터
 
@@ -490,6 +490,46 @@ paths:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
 
+  /feedback/detections:
+    post:
+      tags: [feedback]
+      operationId: reportDetections
+      summary: 감지 통계 익명 보고 (판정 개선, 사용자가 켠 경우만). 기기 ID를 저장하지 않음 — 서버는 집계만
+      description: |
+        - 앱의 "판정 개선 돕기"를 켠 기기가 하루치 "쓰지 않았는데 화면에 뜬" 기록을 하루 한 번 보냄. 하루 기준(3번) 미만인 기록도 보냄 (오탐을 찾기 위해)
+        - 가족 연결과 상관없음. Firebase ID 토큰을 보내도 보지 않고, 한 번 쓰는 App Check 토큰만 봄 (오탐 신고와 같음)
+        - `Idempotency-Key`를 받지 않음 (기기를 묶을 수 있어서). 기기는 보낸 날을 표시해 다시 보내지 않고, 재전송으로 생긴 중복은 집계 오차로 받아들임
+        - 서버는 줄마다 같은 앱·버전·서명·화면·판정기 판·제조사·안드로이드 판·삭제 여부끼리 더하기만 함 (한 번에 같이 온 앱 묶음, 받은 시각, 주소는 저장하지 않음)
+        - 본문 32KB 초과는 413, 같은 주소에서 시간당 30건(오탐 신고와 합쳐) 초과는 429. 415·400 규칙은 오탐 신고와 같음
+        - 집계는 마지막 보고 뒤 1년이 지나면 지움
+      security:
+        - appCheck: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DetectionReport' }
+      responses:
+        '202': { description: 접수됨 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '413':
+          description: 본문이 너무 큼
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415':
+          description: JSON(UTF-8)이 아님
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429':
+          description: 보고가 너무 잦음
+          headers:
+            Retry-After: { schema: { type: integer }, description: 다시 보내도 되는 때까지 초 }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
   /models/latest:
     get:
       tags: [models]
@@ -895,6 +935,31 @@ components:
           items: { $ref: '#/components/schemas/ReasonCode' }
         detectorVersion: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
       description: install_scan에는 detectorVersion을, symptom에는 modelVersion·score·reasonCodes를 보내지 않음 (400)
+
+    DetectionReport:
+      type: object
+      required: [detectorVersion, manufacturer, sdkInt, items]
+      properties:
+        detectorVersion: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+        manufacturer: { type: string, pattern: '^[a-z0-9 ._-]{1,32}$', description: Build.MANUFACTURER를 소문자로 }
+        sdkInt: { type: integer, minimum: 26, maximum: 99 }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { $ref: '#/components/schemas/DetectionItem' }
+
+    DetectionItem:
+      type: object
+      required: [packageName, versionCode, signingCertSha256, className, count]
+      description: 하루치 한 줄 — 그날 그 앱의 그 화면이 쓰지 않았는데 뜬 횟수
+      properties:
+        packageName: { type: string, maxLength: 255, pattern: '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$' }
+        versionCode: { type: integer, format: int64, minimum: 0 }
+        signingCertSha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        className: { type: string, maxLength: 255, pattern: '^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*$' }
+        count: { type: integer, minimum: 1, maximum: 1000 }
+        removed: { type: boolean, default: false, description: 사용자가 폰주치의에서 이 앱을 지웠는지 }
 
     ModelRelease:
       type: object

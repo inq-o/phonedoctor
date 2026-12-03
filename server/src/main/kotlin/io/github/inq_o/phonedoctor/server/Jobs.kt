@@ -166,7 +166,13 @@ fun runTick(deps: Deps): TickResult {
         FalsePositives.deleteWhere { FalsePositives.lastDay less cutoff }
     }
 
-    return TickResult(reminded, expired, deletedAlerts, contactLost, deletedDevices, deletedCodes, deletedKeys, deletedFeedback)
+    // 감지 통계 집계: 마지막 보고 뒤 1년 (지운 줄 수는 오탐 신고와 합쳐 셈)
+    val deletedStats = step {
+        val cutoff = now.atOffset(ZoneOffset.UTC).toLocalDate().minusDays(DETECTION_KEEP_DAYS)
+        DetectionStats.deleteWhere { DetectionStats.lastDay less cutoff }
+    }
+
+    return TickResult(reminded, expired, deletedAlerts, contactLost, deletedDevices, deletedCodes, deletedKeys, deletedFeedback + deletedStats)
 }
 
 /** 예약 작업 경로. 앱 토큰(`/v1`)이 아니라 Cloud Scheduler 토큰으로 인증. 설정이 없으면 꺼 둔다(404) */

@@ -1,6 +1,7 @@
 package io.github.inq_o.phonedoctor.server
 
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.plugins.origin
 import io.ktor.server.request.contentLength
 import io.ktor.http.BadContentTypeFormatException
@@ -162,38 +163,45 @@ private fun FalsePositiveReport.validate() {
 }
 
 /**
+ * 익명 경로(오탐 신고·감지 통계)의 본문 읽기: 크기 상한 → 주소별 횟수 제한 → Content-Type → UTF-8 JSON.
+ * call.receive와 같게: 형식이 깨진 Content-Type은 400, JSON(…+json 포함)이 아니면 415. 본문은 UTF-8만 (RFC 8259)
+ */
+internal suspend inline fun <reified T> ApplicationCall.readAnonymousJson(deps: Deps, max: Long): T {
+    val tooLarge = ApiProblem(HttpStatusCode.PayloadTooLarge, "too-large", "본문이 너무 큼")
+    if ((request.contentLength() ?: 0L) > max) throw tooLarge
+    val source = sourceOf(request.headers["X-Forwarded-For"], request.origin.remoteHost, deps.proxyHops)
+    if (!allow(source, deps.now())) throw ApiProblem(HttpStatusCode.TooManyRequests, "too-many-reports", "신고가 너무 잦음", headers = mapOf("Retry-After" to "3600"))
+    val type = try {
+        request.contentType()
+    } catch (e: BadContentTypeFormatException) {
+        throw badRequest("Content-Type 형식 오류")
+    }
+    val json = type.match(ContentType.Application.Json) ||
+        (type.contentType == "application" && type.contentSubtype.endsWith("+json"))
+    if (!json) throw unsupportedMedia()
+    val charset = type.parameter("charset")
+    if (charset != null && !charset.equals("utf-8", ignoreCase = true) && !charset.equals("utf8", ignoreCase = true)) throw unsupportedMedia()
+    // 길이를 밝히지 않은(chunked) 본문도 상한까지만 읽는다
+    val bytes = receiveChannel().readRemaining(max + 1).readByteArray()
+    if (bytes.size > max) throw tooLarge
+    return try {
+        ApiJson.decodeFromString<T>(bytes.decodeToString(throwOnInvalidSequence = true))
+    } catch (e: CharacterCodingException) {
+        throw badRequest("UTF-8이 아닌 바이트")
+    } catch (e: SerializationException) {
+        throw badRequest(e.message ?: "JSON 형식 오류")
+    } catch (e: IllegalArgumentException) {
+        throw badRequest(e.message ?: "JSON 형식 오류")
+    }
+}
+
+/**
  * 보호자가 [괜찮은 앱이에요]라고 답한 앱의 오탐 신고 (US7). 기기를 묶을 수 있어 Idempotency-Key를 받지 않고,
  * 재전송으로 생긴 중복은 집계 오차로 받아들인다 (openapi). 같은 앱·판·판정기면 횟수만 올린다
  */
 fun Route.feedbackRoutes(deps: Deps) {
     post("/feedback/false-positives") {
-        val tooLarge = ApiProblem(HttpStatusCode.PayloadTooLarge, "too-large", "본문이 너무 큼")
-        if ((call.request.contentLength() ?: 0L) > BODY_MAX) throw tooLarge
-        val source = sourceOf(call.request.headers["X-Forwarded-For"], call.request.origin.remoteHost, deps.proxyHops)
-        if (!allow(source, deps.now())) throw ApiProblem(HttpStatusCode.TooManyRequests, "too-many-reports", "신고가 너무 잦음", headers = mapOf("Retry-After" to "3600"))
-        // call.receive와 같게: 형식이 깨진 Content-Type은 400, JSON(…+json 포함)이 아니면 415. 본문은 UTF-8만 (RFC 8259)
-        val type = try {
-            call.request.contentType()
-        } catch (e: BadContentTypeFormatException) {
-            throw badRequest("Content-Type 형식 오류")
-        }
-        val json = type.match(ContentType.Application.Json) ||
-            (type.contentType == "application" && type.contentSubtype.endsWith("+json"))
-        if (!json) throw unsupportedMedia()
-        val charset = type.parameter("charset")
-        if (charset != null && !charset.equals("utf-8", ignoreCase = true) && !charset.equals("utf8", ignoreCase = true)) throw unsupportedMedia()
-        // 길이를 밝히지 않은(chunked) 본문도 상한까지만 읽는다
-        val bytes = call.receiveChannel().readRemaining(BODY_MAX + 1).readByteArray()
-        if (bytes.size > BODY_MAX) throw tooLarge
-        val body = try {
-            ApiJson.decodeFromString<FalsePositiveReport>(bytes.decodeToString(throwOnInvalidSequence = true))
-        } catch (e: CharacterCodingException) {
-            throw badRequest("UTF-8이 아닌 바이트")
-        } catch (e: SerializationException) {
-            throw badRequest(e.message ?: "JSON 형식 오류")
-        } catch (e: IllegalArgumentException) {
-            throw badRequest(e.message ?: "JSON 형식 오류")
-        }
+        val body = call.readAnonymousJson<FalsePositiveReport>(deps, BODY_MAX)
         body.validate()
         val today = deps.now().atOffset(ZoneOffset.UTC).toLocalDate()
         val judge = (if (body.source == AlertSource.INSTALL_SCAN) body.modelVersion else body.detectorVersion)!!.trim()
