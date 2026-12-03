@@ -28,6 +28,8 @@ android {
         // 배포한 서버로 붙이려면 -Pphonedoctor.apiBaseUrl=$RELEASE_API_BASE_URL (App Check 디버그 토큰 등록 필요)
         buildConfigField("String", "API_BASE_URL", "\"${debugApiBaseUrl()}\"")
         buildConfigField("boolean", "FAMILY_ENABLED", "true")
+        // 판정 개선 돕기(감지 통계 익명 보고). 출시 빌드도 켬 — 사용자가 동의해야 보낸다 (docs/privacy-policy.md 0.2)
+        buildConfigField("boolean", "STATS_ENABLED", "true")
     }
     buildTypes {
         release {

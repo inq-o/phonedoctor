@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.inq_o.phonedoctor.core.data.DetectionStatsSettings
 import io.github.inq_o.phonedoctor.core.data.FamilyRepository
 import io.github.inq_o.phonedoctor.core.data.ScanScheduler
 import io.github.inq_o.phonedoctor.core.data.UserSettingsRepository
@@ -27,6 +28,9 @@ enum class OnboardingStep {
     DISCLOSURE,
     NOTIFICATION,
     USAGE_ACCESS,
+
+    /** (선택) 판정 개선 돕기: 감지 기록을 익명으로 보낼지. 쓸 수 있는 빌드에서만, 기본은 보내지 않음 */
+    DETECTION_STATS,
 
     /** (선택) 알림 접근: Chrome 사이트 광고 알림 찾기 (US10). 이 기능이 켜진 빌드에서만 */
     NOTIFICATION_ACCESS,
@@ -54,6 +58,7 @@ class OnboardingViewModel @Inject constructor(
     private val scheduler: ScanScheduler,
     family: FamilyRepository,
     @SiteAlertsEnabled siteAlerts: Boolean,
+    private val stats: DetectionStatsSettings,
 ) : ViewModel() {
     private val state = MutableStateFlow(
         OnboardingUiState(
@@ -62,6 +67,7 @@ class OnboardingViewModel @Inject constructor(
                 // 알림 권한 요청 창은 Android 13부터 있다. 그 전 기기는 단계를 건너뛴다
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifier.canNotify()) add(OnboardingStep.NOTIFICATION)
                 add(OnboardingStep.USAGE_ACCESS)
+                if (stats.available) add(OnboardingStep.DETECTION_STATS)
                 if (siteAlerts) add(OnboardingStep.NOTIFICATION_ACCESS)
                 if (family.available) add(OnboardingStep.FAMILY)
             },
@@ -75,6 +81,14 @@ class OnboardingViewModel @Inject constructor(
     /** 설정 화면에서 돌아왔을 때 권한 상태를 다시 읽는다 */
     fun refresh() {
         state.update { it.copy(usageAccessGranted = usageAccess.isGranted()) }
+    }
+
+    /** 판정 개선 돕기에 답하고 다음으로 */
+    fun answerStats(help: Boolean) {
+        viewModelScope.launch {
+            stats.setEnabled(help)
+            next()
+        }
     }
 
     fun next() {

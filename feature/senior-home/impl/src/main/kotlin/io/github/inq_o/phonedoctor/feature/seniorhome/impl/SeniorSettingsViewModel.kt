@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.inq_o.phonedoctor.core.data.DISPLAY_NAME_MAX
+import io.github.inq_o.phonedoctor.core.data.DetectionStatsSettings
 import io.github.inq_o.phonedoctor.core.data.FamilyRepository
 import io.github.inq_o.phonedoctor.core.network.ApiException
 import io.github.inq_o.phonedoctor.core.network.isAppCheckFailure
@@ -35,6 +36,9 @@ data class SeniorSettingsUiState(
     val result: SettingsResult? = null,
     /** 강력 모드(US8). 이 앱이 기기 소유자일 때만 (공장 초기화한 시연용 기기) */
     val strongMode: StrongModeUi? = null,
+    /** 판정 개선 돕기를 쓸 수 있는 빌드, 켜져 있는지 */
+    val statsAvailable: Boolean = false,
+    val statsEnabled: Boolean = false,
 )
 
 data class SuspendedApp(val packageName: String, val label: String)
@@ -47,12 +51,19 @@ class SeniorSettingsViewModel @Inject constructor(
     private val family: FamilyRepository,
     private val strongMode: StrongMode,
     private val apps: InstalledApps,
+    private val stats: DetectionStatsSettings,
 ) : ViewModel() {
-    private val state = MutableStateFlow(SeniorSettingsUiState(familyAvailable = family.available))
+    private val state = MutableStateFlow(SeniorSettingsUiState(familyAvailable = family.available, statsAvailable = stats.available))
     val uiState: StateFlow<SeniorSettingsUiState> = state.asStateFlow()
 
     init {
         if (family.available) viewModelScope.launch { family.displayName.collect { n -> state.update { it.copy(displayName = n) } } }
+        if (stats.available) viewModelScope.launch { stats.enabled.collect { on -> state.update { it.copy(statsEnabled = on) } } }
+    }
+
+    /** 판정 개선 돕기 켜고 끄기 (익명 감지 통계) */
+    fun setStatsEnabled(on: Boolean) {
+        viewModelScope.launch { stats.setEnabled(on) }
     }
 
     /** 기기 정책 조회는 바인더 호출이라 기본 스레드 밖에서. 시험에서 바꾼다 */

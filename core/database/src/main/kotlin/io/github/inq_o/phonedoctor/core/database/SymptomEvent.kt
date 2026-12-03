@@ -40,8 +40,25 @@ data class DailySymptomCount(
     val lastAt: Long,
 )
 
+/** 하루 동안 한 앱의 한 화면이 쓰지 않았는데 뜬 횟수 (감지 통계용) */
+data class ScreenDailyCount(
+    val packageName: String,
+    val signingCertSha256: String,
+    val versionCode: Long,
+    val className: String,
+    val detectorVersion: String,
+    @ColumnInfo(name = "n") val count: Int,
+)
+
 @Dao
 interface SymptomEventDao {
+    /** 그날([localDate]) 화면별 횟수. 감지 통계 익명 보고에 쓴다 */
+    @Query(
+        "SELECT packageName, signingCertSha256, versionCode, className, detectorVersion, COUNT(*) AS n FROM symptom_event " +
+            "WHERE localDate = :localDate GROUP BY packageName, signingCertSha256, versionCode, className, detectorVersion ORDER BY n DESC",
+    )
+    suspend fun screenCounts(localDate: String): List<ScreenDailyCount>
+
     @Insert
     suspend fun insert(events: List<SymptomEventEntity>)
 

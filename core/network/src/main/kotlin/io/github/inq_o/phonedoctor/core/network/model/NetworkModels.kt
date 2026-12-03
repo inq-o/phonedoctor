@@ -247,3 +247,23 @@ data class NetworkFalsePositiveReport(
     val reasonCodes: List<String>? = null,
     val detectorVersion: String? = null,
 )
+
+/** 감지 통계 하루치 한 줄 (openapi DetectionItem) */
+@Serializable
+data class NetworkDetectionItem(
+    val packageName: String,
+    val versionCode: Long,
+    val signingCertSha256: String,
+    val className: String,
+    val count: Int,
+    val removed: Boolean = false,
+)
+
+/** 감지 통계 익명 보고 (openapi DetectionReport). 기기·사용자를 알 수 있는 값은 넣지 않는다 */
+@Serializable
+data class NetworkDetectionReport(
+    val detectorVersion: String,
+    val manufacturer: String,
+    val sdkInt: Int,
+    val items: List<NetworkDetectionItem>,
+)

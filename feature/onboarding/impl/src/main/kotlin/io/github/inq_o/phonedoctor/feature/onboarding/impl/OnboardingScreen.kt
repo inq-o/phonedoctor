@@ -72,6 +72,7 @@ fun OnboardingScreen(
         onNext = viewModel::next,
         onConnectFamily = { viewModel.finish(connectFamily = true) },
         modifier = modifier,
+        onAnswerStats = viewModel::answerStats,
     )
 }
 
@@ -98,6 +99,7 @@ internal fun OnboardingScreen(
     modifier: Modifier = Modifier,
     siteAccessGranted: Boolean = false,
     onOpenSiteAccess: () -> Unit = {},
+    onAnswerStats: (Boolean) -> Unit = {},
 ) {
     // 첫 설정 중에는 뒤로 가기로 앱이 닫히지 않게 한다 (앞 단계로도 돌아가지 않음: 고지는 이미 읽음)
     BackHandler(enabled = state.index > 0) {}
@@ -124,6 +126,10 @@ internal fun OnboardingScreen(
                         PdOutlinedButton(stringResource(R.string.feature_onboarding_impl_later), onNext)
                         PdPrimaryButton(stringResource(R.string.feature_onboarding_impl_usage_open), onOpenUsageSettings)
                     }
+                OnboardingStep.DETECTION_STATS -> {
+                    PdOutlinedButton(stringResource(R.string.feature_onboarding_impl_stats_no), { onAnswerStats(false) })
+                    PdPrimaryButton(stringResource(R.string.feature_onboarding_impl_stats_yes), { onAnswerStats(true) })
+                }
                 OnboardingStep.NOTIFICATION_ACCESS -> {
                     val last = state.index == state.steps.lastIndex
                     if (siteAccessGranted) {
@@ -154,10 +160,10 @@ internal fun OnboardingScreen(
                 // 가족 연결을 쓸 수 있는 빌드는 "연결하면 무엇을 보내는지"까지 처음부터 밝힌다 (ux-flows §6 공개 고지 핵심)
                 Body(
                     stringResource(
-                        if (OnboardingStep.FAMILY in state.steps) {
-                            R.string.feature_onboarding_impl_disclosure_body_3_family
-                        } else {
-                            R.string.feature_onboarding_impl_disclosure_body_3
+                        when {
+                            OnboardingStep.FAMILY in state.steps -> R.string.feature_onboarding_impl_disclosure_body_3_family
+                            OnboardingStep.DETECTION_STATS in state.steps -> R.string.feature_onboarding_impl_disclosure_body_3_stats
+                            else -> R.string.feature_onboarding_impl_disclosure_body_3
                         },
                     ),
                 )
@@ -177,6 +183,12 @@ internal fun OnboardingScreen(
                     Body(stringResource(R.string.feature_onboarding_impl_usage_body))
                     Body(stringResource(R.string.feature_onboarding_impl_usage_how))
                 }
+            OnboardingStep.DETECTION_STATS -> {
+                Title(stringResource(R.string.feature_onboarding_impl_stats_title))
+                Body(stringResource(R.string.feature_onboarding_impl_stats_body))
+                Body(stringResource(R.string.feature_onboarding_impl_stats_scope))
+                Body(stringResource(R.string.feature_onboarding_impl_stats_later))
+            }
             OnboardingStep.NOTIFICATION_ACCESS ->
                 if (siteAccessGranted) {
                     StatusCircle(StatusKind.OK)

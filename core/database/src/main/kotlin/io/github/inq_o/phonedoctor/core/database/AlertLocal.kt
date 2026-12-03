@@ -87,6 +87,10 @@ interface AlertLocalDao {
     @Query("SELECT * FROM alert_local WHERE status = 'OPEN'")
     suspend fun open(): List<AlertLocalEntity>
 
+    /** 사용자가 폰주치의에서 지운 앱 (감지 통계의 removed 표시) */
+    @Query("SELECT DISTINCT packageName FROM alert_local WHERE outcome = 'UNINSTALLED'")
+    suspend fun uninstalledPackages(): List<String>
+
     @Query("SELECT * FROM alert_local")
     suspend fun all(): List<AlertLocalEntity>
 

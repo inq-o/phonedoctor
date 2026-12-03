@@ -8,6 +8,7 @@ import io.github.inq_o.phonedoctor.core.network.model.NetworkDevice
 import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceRegistration
 import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceStatus
 import io.github.inq_o.phonedoctor.core.network.model.NetworkDeviceUpdate
+import io.github.inq_o.phonedoctor.core.network.model.NetworkDetectionReport
 import io.github.inq_o.phonedoctor.core.network.model.NetworkFalsePositiveReport
 import io.github.inq_o.phonedoctor.core.network.model.NetworkLink
 import io.github.inq_o.phonedoctor.core.network.model.NetworkLinkList
@@ -77,6 +78,11 @@ internal interface PhoneDoctorApi {
     @POST("feedback/false-positives")
     @Headers("$ANONYMOUS: 1")
     suspend fun reportFalsePositive(@Body body: NetworkFalsePositiveReport)
+
+    /** 익명: 감지 통계 (판정 개선 돕기를 켠 경우). 오탐 신고와 같이 App Check만 */
+    @POST("feedback/detections")
+    @Headers("$ANONYMOUS: 1")
+    suspend fun reportDetections(@Body body: NetworkDetectionReport)
 }
 
 internal const val IDEMPOTENCY_KEY = "Idempotency-Key"
