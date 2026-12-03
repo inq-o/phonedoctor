@@ -23,6 +23,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.inq_o.phonedoctor.core.data.SymptomPolicy
 import io.github.inq_o.phonedoctor.core.data.SymptomRepository
 import io.github.inq_o.phonedoctor.core.designsystem.component.PdOutlinedButton
 import io.github.inq_o.phonedoctor.core.model.DailyAppCount
@@ -62,7 +63,15 @@ internal fun ScanHistoryScreen(state: ScanHistoryUiState, onBack: () -> Unit, mo
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 24.dp)) {
             // 무엇을 찾고 무엇을 못 찾는지. 홈에서 옮겨 왔다 (홈은 상태 문장만, ux-flows S1)
             item { Text(stringResource(R.string.feature_senior_home_impl_scope), style = MaterialTheme.typography.bodyLarge) }
+            // 기준(하루 3번)을 넘지 않은 앱은 광고로 단정하지 않는다. 통화 수신·결제 단축 같은 정상 화면도 섞일 수 있음 (2026-12 실사용 오탐)
             item { Section(stringResource(R.string.feature_senior_home_impl_history_apps)) }
+            item {
+                Text(
+                    stringResource(R.string.feature_senior_home_impl_history_apps_note, SymptomPolicy.DAILY_THRESHOLD),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                )
+            }
             if (state.apps.isEmpty()) {
                 item { Line(stringResource(R.string.feature_senior_home_impl_history_apps_empty)) }
             }
@@ -74,7 +83,12 @@ internal fun ScanHistoryScreen(state: ScanHistoryUiState, onBack: () -> Unit, mo
                         text = if (date == null) {
                             app.date
                         } else {
-                            stringResource(R.string.feature_senior_home_impl_history_app_row, date.monthValue, date.dayOfMonth, app.count)
+                            val row = if (app.count >= SymptomPolicy.DAILY_THRESHOLD) {
+                                R.string.feature_senior_home_impl_history_app_row_over
+                            } else {
+                                R.string.feature_senior_home_impl_history_app_row
+                            }
+                            stringResource(row, date.monthValue, date.dayOfMonth, app.count)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                     )

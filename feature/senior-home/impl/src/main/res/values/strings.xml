@@ -63,14 +63,16 @@
 
     <string name="feature_senior_home_impl_history_title">검사 기록</string>
     <string name="feature_senior_home_impl_back">뒤로</string>
-    <string name="feature_senior_home_impl_history_apps">광고를 띄운 앱 (최근 7일)</string>
-    <string name="feature_senior_home_impl_history_apps_empty">광고를 띄운 앱을 찾지 못했어요</string>
+    <string name="feature_senior_home_impl_history_apps">쓰지 않았는데 화면에 뜬 앱 (최근 7일)</string>
+    <string name="feature_senior_home_impl_history_apps_note">하루 %1$d번이 넘은 앱만 광고로 보고 알려 드려요. 전화나 결제처럼 저절로 뜨는 화면도 여기 보일 수 있어요.</string>
+    <string name="feature_senior_home_impl_history_apps_empty">쓰지 않았는데 화면에 뜬 앱이 없어요</string>
     <string name="feature_senior_home_impl_history_app_row">%1$d월 %2$d일 · %3$d번</string>
+    <string name="feature_senior_home_impl_history_app_row_over">%1$d월 %2$d일 · %3$d번 · 광고로 봤어요</string>
     <string name="feature_senior_home_impl_history_runs">살펴본 기록</string>
     <string name="feature_senior_home_impl_history_runs_empty">아직 살펴본 기록이 없어요</string>
     <string name="feature_senior_home_impl_run_time">%1$d월 %2$d일 %3$s</string>
-    <string name="feature_senior_home_impl_run_ok">화면 전환 %1$d번을 살펴봤고, 광고로 본 것은 %2$d번이에요</string>
-    <string name="feature_senior_home_impl_run_ok_hold">화면 전환 %1$d번을 살펴봤고, 광고로 본 것은 %2$d번이에요. %3$d번은 판단을 미뤘어요</string>
+    <string name="feature_senior_home_impl_run_ok">화면 전환 %1$d번을 살펴봤고, 쓰지 않았는데 뜬 것은 %2$d번이에요</string>
+    <string name="feature_senior_home_impl_run_ok_hold">화면 전환 %1$d번을 살펴봤고, 쓰지 않았는데 뜬 것은 %2$d번이에요. %3$d번은 판단을 미뤘어요</string>
     <string name="feature_senior_home_impl_run_no_permission">사용 기록 보기가 꺼져 있어 살펴보지 못했어요</string>
     <string name="feature_senior_home_impl_run_locked">폰이 잠겨 있어 살펴보지 못했어요</string>
     <string name="feature_senior_home_impl_run_query_null">사용 기록을 받지 못했어요</string>
