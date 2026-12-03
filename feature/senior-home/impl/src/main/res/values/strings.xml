@@ -67,7 +67,7 @@
     <string name="feature_senior_home_impl_history_title">검사 기록</string>
     <string name="feature_senior_home_impl_back">뒤로</string>
     <string name="feature_senior_home_impl_history_apps">쓰지 않았는데 화면에 뜬 앱 (최근 7일)</string>
-    <string name="feature_senior_home_impl_history_apps_note">하루 %1$d번이 넘은 앱만 광고로 보고 알려 드려요. 전화나 결제처럼 저절로 뜨는 화면도 여기 보일 수 있어요.</string>
+    <string name="feature_senior_home_impl_history_apps_note">짧은 시간에 여러 번 뜨거나 광고 화면으로 뜬 앱만 광고로 보고 알려 드려요. 전화나 결제처럼 저절로 뜨는 화면도 여기 보일 수 있어요.</string>
     <string name="feature_senior_home_impl_history_apps_empty">쓰지 않았는데 화면에 뜬 앱이 없어요</string>
     <string name="feature_senior_home_impl_history_app_row">%1$d월 %2$d일 · %3$d번</string>
     <string name="feature_senior_home_impl_history_app_row_over">%1$d월 %2$d일 · %3$d번 · 광고로 봤어요</string>

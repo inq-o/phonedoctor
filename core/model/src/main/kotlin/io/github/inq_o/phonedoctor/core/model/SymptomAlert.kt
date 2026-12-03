@@ -50,7 +50,8 @@ data class AlertFamilyState(
 }
 
 /** 앱별 하루 앱 밖 광고 추정 횟수 (검사 기록 화면용) */
-data class DailyAppCount(val packageName: String, val label: String, val date: String, val count: Int)
+/** 검사 기록의 앱별 하루 횟수. [qualifies]는 그날 확인 요청 기준(짧은 시간 반복·광고 화면·안전망)을 넘었는지 */
+data class DailyAppCount(val packageName: String, val label: String, val date: String, val count: Int, val qualifies: Boolean = false)
 
 /** 앱 밖 광고 기준을 넘은 앱 1개에 대한 확인 요청 (기기 안 사본) */
 data class SymptomAlert(

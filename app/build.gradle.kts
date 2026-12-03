@@ -31,8 +31,8 @@ if (file("google-services.json").exists()) {
 android {
     defaultConfig {
         applicationId = "io.github.inq_o.phonedoctor"
-        versionCode = 2
-        versionName = "0.2.0" // X.Y.Z; X = Major, Y = minor, Z = Patch level
+        versionCode = 3
+        versionName = "0.2.1" // X.Y.Z; X = Major, Y = minor, Z = Patch level
 
         // Custom test runner to set up Hilt dependency graph
         testInstrumentationRunner = "io.github.inq_o.phonedoctor.core.testing.HiltTestRunner"

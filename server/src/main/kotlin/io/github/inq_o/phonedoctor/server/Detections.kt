@@ -60,7 +60,7 @@ const val DETECTIONS_PATH = "/v1/feedback/detections"
 /** 마지막 보고 뒤 1년이 지나면 지운다 (Jobs.kt) */
 const val DETECTION_KEEP_DAYS = 365L
 
-/** 하루 기준(앱 SymptomPolicy.DAILY_THRESHOLD)과 같은 값. 이 횟수 이상인 날을 [DetectionStats.overDays]로 센다 */
+/** 0.2.0까지 앱의 하루 기준(3번). 이 횟수 이상인 날을 [DetectionStats.overDays]로 센다. 0.2.1부터 앱 알림은 짧은 시간 반복·광고 화면 기준이고, 이 값은 판끼리 비교하려고 그대로 둔다 */
 const val DETECTION_DAILY_THRESHOLD = 3
 
 /** 한 번에 받는 줄 수와 본문 상한. 하루치 정상 보고는 몇 줄이다 */
