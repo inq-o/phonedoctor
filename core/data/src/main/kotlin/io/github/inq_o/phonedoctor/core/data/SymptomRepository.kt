@@ -3,6 +3,7 @@ package io.github.inq_o.phonedoctor.core.data
 import io.github.inq_o.phonedoctor.core.database.AlertLocalDao
 import io.github.inq_o.phonedoctor.core.database.AllowEntryDao
 import io.github.inq_o.phonedoctor.core.database.AllowEntryEntity
+import io.github.inq_o.phonedoctor.core.database.DatabaseTransactions
 import io.github.inq_o.phonedoctor.core.database.ScanRunDao
 import io.github.inq_o.phonedoctor.core.database.SymptomEventDao
 import io.github.inq_o.phonedoctor.core.model.AlertOutcome
@@ -77,6 +78,7 @@ fun interface DeclineNudgeScheduler {
 class DefaultSymptomRepository @Inject constructor(
     private val alertDao: AlertLocalDao,
     private val allowDao: AllowEntryDao,
+    private val transactions: DatabaseTransactions,
     private val scanRunDao: ScanRunDao,
     private val symptomDao: SymptomEventDao,
     private val installedApps: InstalledApps,
@@ -139,9 +141,16 @@ class DefaultSymptomRepository @Inject constructor(
     }
 
     override suspend fun keep(id: Long) {
-        val alert = alertDao.get(id) ?: return
-        allowDao.insert(AllowEntryEntity(alert.packageName, alert.signingCertSha256, alert.versionCode, KEPT_BY_SENIOR, System.currentTimeMillis()))
-        recordOutcome(id, AlertOutcome.ALLOWED)
+        // 허용 줄과 요청 닫기를 함께: 사이에 프로세스가 끝나면 허용 줄만 남아 요청이 열린 채 다시 묻지도 닫히지도 않는다
+        val closed = transactions.run {
+            val alert = alertDao.get(id) ?: return@run false
+            val now = System.currentTimeMillis()
+            allowDao.insert(AllowEntryEntity(alert.packageName, alert.signingCertSha256, alert.versionCode, KEPT_BY_SENIOR, now))
+            alertDao.setOutcome(id, AlertStatus.RESOLVED.name, AlertOutcome.ALLOWED.name, now)
+            true
+        }
+        // 가족에게 보내지 않은 요청이라 동기화는 표시만 지운다 (recordOutcome과 같은 규칙)
+        if (closed) familySync.schedule(urgent = true)
     }
 
     override suspend fun recordOutcome(id: Long, outcome: AlertOutcome) {
@@ -170,5 +179,11 @@ class DefaultSymptomRepository @Inject constructor(
 /** 시니어가 [계속 쓸게요]로 남긴 앱 (허용 목록 한 줄) */
 data class KeptApp(val packageName: String, val signingCertSha256: String, val versionCode: Long, val label: String)
 
-/** 허용 목록의 allowedBy: 보호자가 아니라 시니어 본인이 [계속 쓸게요]로 남긴 줄 */
-const val KEPT_BY_SENIOR = "senior"
+/**
+ * 허용 목록의 allowedBy: 보호자가 아니라 시니어 본인이 [계속 쓸게요]로 남긴 줄.
+ * 보호자 줄은 보호자 표시 이름을 넣는다. 이름이 우연히 이 값과 같으면 저장할 때 바꾼다 ([guardianAllowedBy])
+ */
+const val KEPT_BY_SENIOR = ":self:"
+
+/** 보호자 허용 줄의 allowedBy. 본인 표시와 겹치지 않게 한다 */
+internal fun guardianAllowedBy(name: String?): String = name.orEmpty().let { if (it == KEPT_BY_SENIOR) "$it(가족)" else it }

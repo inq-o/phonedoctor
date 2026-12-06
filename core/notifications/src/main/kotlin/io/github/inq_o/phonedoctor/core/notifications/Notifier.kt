@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -419,9 +420,10 @@ class SystemNotifier @Inject constructor(
         // 15분마다 검사하므로, 지워도 계속 다시 뜨지 않게 하루 한 번까지만
         if (now - prefs.getLong(KEY_USAGE_OFF_AT, 0L) < USAGE_OFF_INTERVAL_MS) return
         ensureChannel()
-        val launch = launchIntent() ?: return
-        launch.data = notificationUri("usage-off", "0")
-        val pending = PendingIntent.getActivity(context, USAGE_OFF_NOTIFICATION_ID, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        // 누르면 사용 기록 보기 설정을 바로 연다: 앱으로 열면 보던 화면(앱 확인 등)으로 돌아가 켜는 버튼이 안 보일 수 있다
+        val open = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val target = if (open.resolveActivity(context.packageManager) != null) open else (launchIntent() ?: return)
+        val pending = PendingIntent.getActivity(context, USAGE_OFF_NOTIFICATION_ID, target, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val text = context.getString(R.string.core_notifications_usage_off_text)
         val notification = NotificationCompat.Builder(context, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.core_notifications_ic_alert)
@@ -434,7 +436,7 @@ class SystemNotifier @Inject constructor(
             .setSilent(appInForeground())
             .build()
         try {
-            NotificationManagerCompat.from(context).notify(USAGE_OFF_NOTIFICATION_ID, notification)
+            NotificationManagerCompat.from(context).notify(USAGE_OFF_TAG, USAGE_OFF_NOTIFICATION_ID, notification)
             prefs.edit().putLong(KEY_USAGE_OFF_AT, now).apply()
         } catch (e: SecurityException) {
             // 확인 직후 권한이 꺼진 경우
@@ -442,8 +444,8 @@ class SystemNotifier @Inject constructor(
     }
 
     override fun cancelUsageOff() {
-        NotificationManagerCompat.from(context).cancel(USAGE_OFF_NOTIFICATION_ID)
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_USAGE_OFF_AT).apply()
+        // 마지막으로 보낸 시각은 남긴다: 켰다 껐다 해도 하루 한 번 제한이 지켜지게
+        NotificationManagerCompat.from(context).cancel(USAGE_OFF_TAG, USAGE_OFF_NOTIFICATION_ID)
     }
 
     private fun nameOrFallback(name: String?): String =
@@ -522,8 +524,9 @@ class SystemNotifier @Inject constructor(
         /** 사이트 알림은 tag(site:주소)로 구분한다 */
         private const val SITE_NOTIFICATION_ID = 3
 
-        /** 사용 기록 보기 꺼짐 알림 */
+        /** 사용 기록 보기 꺼짐 알림. 앱 요청 알림은 tag 없이 요청 ID를 쓰므로 tag로 구분한다 */
         private const val USAGE_OFF_NOTIFICATION_ID = 4
+        private const val USAGE_OFF_TAG = "usage-off"
         private const val PREFS = "notifier"
         private const val KEY_USAGE_OFF_AT = "usage_off_at"
         private const val USAGE_OFF_INTERVAL_MS = 24 * 60 * 60 * 1000L

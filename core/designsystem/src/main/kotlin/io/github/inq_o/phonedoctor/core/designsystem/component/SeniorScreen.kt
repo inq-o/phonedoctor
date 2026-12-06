@@ -84,7 +84,7 @@ fun SeniorScreen(
                         color = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         shadowElevation = 4.dp,
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).size(52.dp).clearAndSetSemantics {},
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).size(56.dp).clearAndSetSemantics {},
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(36.dp))

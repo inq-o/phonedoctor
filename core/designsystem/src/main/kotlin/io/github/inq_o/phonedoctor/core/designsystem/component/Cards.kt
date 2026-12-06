@@ -84,7 +84,7 @@ fun BrandHeader(name: String, modifier: Modifier = Modifier) {
 
 /**
  * 화면 위 [홈으로] 같은 물러나기 버튼. 글자만 있는 버튼은 쓰지 않으므로 화살표·테두리를 함께 둔다 (ux-flows 원칙 1).
- * 누르는 영역 48dp 이상
+ * 누르는 영역 56dp 이상 (시니어 화면 기준)
  */
 @Composable
 fun PdBackButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -97,7 +97,7 @@ fun PdBackButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
             contentColor = MaterialTheme.colorScheme.onBackground,
         ),
         contentPadding = PaddingValues(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-        modifier = modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp).heightIn(min = 48.dp),
+        modifier = modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp).heightIn(min = 56.dp),
     ) {
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, modifier = Modifier.size(28.dp))
         Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold))
@@ -131,7 +131,8 @@ fun PdStatusCard(
                 Icon(if (attention) Icons.Filled.Search else Icons.Filled.Check, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(10.dp))
-            Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = accent)
+            // 괜찮음 바탕에서 청록 글자는 6.6:1이라 글자는 진한 색으로 (본문 7:1), 아이콘만 강조색
+            Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = if (attention) accent else ink)
         }
         Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.semantics { heading() })
         if (body != null) Text(body, style = MaterialTheme.typography.bodyMedium, color = ink)
