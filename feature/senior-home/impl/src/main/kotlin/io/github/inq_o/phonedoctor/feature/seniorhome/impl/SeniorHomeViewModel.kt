@@ -51,6 +51,11 @@ sealed interface SeniorHomeUiState {
         val lastScan: ScanRun?,
         val scanning: Boolean,
         val notificationsOn: Boolean,
+        /**
+         * 지켜보기 시작한 지 하루가 안 됨. 광고는 앱을 쓰는 동안 쌓여야 찾을 수 있어서, 이때 "확인할 앱이 없어요"라고 하면
+         * 아무 문제 없다고 잘못 안심시킨다 (2026-12 QA)
+         */
+        val firstDay: Boolean = false,
     ) : SeniorHomeUiState
 }
 
@@ -69,8 +74,13 @@ class SeniorHomeViewModel @Inject constructor(
     private var familyLoad: Job? = null
 
     val uiState: StateFlow<SeniorHomeUiState> =
-        combine(repository.openAlerts, repository.latestScan, repository.scanning, permissions) { alerts, last, scanning, perm ->
-            if (!perm.usageAccess) SeniorHomeUiState.UsageAccessOff(alerts) else SeniorHomeUiState.Ready(alerts, last, scanning, perm.notifications)
+        combine(repository.openAlerts, repository.latestScan, repository.scanning, permissions, repository.firstScanAt) { alerts, last, scanning, perm, first ->
+            if (!perm.usageAccess) {
+                SeniorHomeUiState.UsageAccessOff(alerts)
+            } else {
+                val firstDay = first == null || System.currentTimeMillis() - first < FIRST_DAY_MS
+                SeniorHomeUiState.Ready(alerts, last, scanning, perm.notifications, firstDay)
+            }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SeniorHomeUiState.Loading)
 
     val usageAccessSettingsIntents: List<Intent> get() = usageAccess.settingsIntents()
@@ -106,4 +116,8 @@ class SeniorHomeViewModel @Inject constructor(
     fun scanNow() = scheduler.scanNow("manual")
 
     private fun readPermissions() = DevicePermissions(usageAccess.isGranted(), notifier.canNotify())
+
+    private companion object {
+        const val FIRST_DAY_MS = 24 * 60 * 60 * 1000L
+    }
 }

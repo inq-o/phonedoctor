@@ -8,6 +8,7 @@ import io.github.inq_o.phonedoctor.core.data.SymptomScanner
 import io.github.inq_o.phonedoctor.core.data.UserSettingsRepository
 import io.github.inq_o.phonedoctor.core.data.isGuardianPhone
 import io.github.inq_o.phonedoctor.core.model.DeviceRole
+import io.github.inq_o.phonedoctor.core.model.ScanResult
 import io.github.inq_o.phonedoctor.core.model.SymptomAlert
 import io.github.inq_o.phonedoctor.core.notifications.Notifier
 import kotlinx.coroutines.flow.first
@@ -31,8 +32,15 @@ class SymptomScanRunner @Inject constructor(
     suspend fun run(trigger: String): ScanReport? {
         // 보호자 폰은 자기 앱을 살펴보지 않는다 (주기 작업은 앱이 뜰 때 역할과 관계없이 걸린다)
         if (isGuardianPhone(settings.chosenRole.first(), family.role.first(), family.available)) return null
+        val report = scanner.scan(trigger)
+        // 사용 기록 보기가 꺼지면 조용히 멈추지 않고 알린다 (2026-12 QA). 다시 켜져 살펴보면 그 알림을 지운다
+        when (report.run.result) {
+            ScanResult.NO_PERMISSION -> notifier.notifyUsageOff()
+            ScanResult.OK -> notifier.cancelUsageOff()
+            else -> Unit
+        }
         return finishScan(
-            report = scanner.scan(trigger),
+            report = report,
             notifyOpened = notifier::notifyAlert,
             cancelClosed = notifier::cancelAlert,
             prune = siteAlerts::prune,

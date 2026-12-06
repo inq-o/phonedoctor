@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.inq_o.phonedoctor.core.data.DISPLAY_NAME_MAX
 import io.github.inq_o.phonedoctor.core.data.DetectionStatsSettings
 import io.github.inq_o.phonedoctor.core.data.FamilyRepository
+import io.github.inq_o.phonedoctor.core.data.KeptApp
+import io.github.inq_o.phonedoctor.core.data.SymptomRepository
 import io.github.inq_o.phonedoctor.core.network.ApiException
 import io.github.inq_o.phonedoctor.core.network.isAppCheckFailure
 import io.github.inq_o.phonedoctor.core.packages.InstalledApps
@@ -39,6 +41,8 @@ data class SeniorSettingsUiState(
     /** 판정 개선 돕기를 쓸 수 있는 빌드, 켜져 있는지 */
     val statsAvailable: Boolean = false,
     val statsEnabled: Boolean = false,
+    /** [계속 쓸게요]로 목록에서 내린 앱. 잘못 눌렀을 때 되돌릴 수 있게 */
+    val keptApps: List<KeptApp> = emptyList(),
 )
 
 data class SuspendedApp(val packageName: String, val label: String)
@@ -52,6 +56,7 @@ class SeniorSettingsViewModel @Inject constructor(
     private val strongMode: StrongMode,
     private val apps: InstalledApps,
     private val stats: DetectionStatsSettings,
+    private val symptoms: SymptomRepository,
 ) : ViewModel() {
     private val state = MutableStateFlow(SeniorSettingsUiState(familyAvailable = family.available, statsAvailable = stats.available))
     val uiState: StateFlow<SeniorSettingsUiState> = state.asStateFlow()
@@ -59,6 +64,12 @@ class SeniorSettingsViewModel @Inject constructor(
     init {
         if (family.available) viewModelScope.launch { family.displayName.collect { n -> state.update { it.copy(displayName = n) } } }
         if (stats.available) viewModelScope.launch { stats.enabled.collect { on -> state.update { it.copy(statsEnabled = on) } } }
+        viewModelScope.launch { symptoms.keptApps.collect { kept -> state.update { it.copy(keptApps = kept) } } }
+    }
+
+    /** [계속 쓸게요] 되돌리기 */
+    fun unkeep(app: KeptApp) {
+        viewModelScope.launch { symptoms.unkeep(app) }
     }
 
     /** 판정 개선 돕기 켜고 끄기 (익명 감지 통계) */

@@ -14,7 +14,9 @@
     <string name="feature_onboarding_impl_disclosure_body_3">살펴본 내용은 이 폰 안에만 두고 폰 밖으로 보내지 않아요. 앱 목록, 사용 기록, 사진, 문자, 위치도 보내지 않아요.</string>
     <string name="feature_onboarding_impl_disclosure_body_3_stats">살펴본 내용은 이 폰 안에서 판정해요. 다음 단계의 \"판정 개선 돕기\"를 켠 경우에만, 쓰지 않았는데 화면에 뜬 앱의 이름·화면 이름·횟수를 익명으로 보내요. 앱 목록, 사진, 문자, 위치는 보내지 않아요.</string>
     <string name="feature_onboarding_impl_disclosure_body_3_family">가족과 연결하기 전에는 살펴본 내용을 폰 밖으로 보내지 않아요. 가족과 연결하면 광고를 띄우거나 위험한 앱을 찾았을 때 그 앱의 이름과 이유만 연결한 가족에게 보내요. 다른 앱 목록, 사용 기록, 사진, 문자, 위치는 보내지 않아요.</string>
-    <string name="feature_onboarding_impl_disclosure_agree">알겠어요, 시작할게요</string>
+    <string name="feature_onboarding_impl_disclosure_body_4_stats">뒤에 나오는 \"판정 개선 돕기\"를 켜면, 쓰지 않았는데 화면에 뜬 앱의 이름·화면 이름·횟수도 익명으로 보내요.</string>
+    <string name="feature_onboarding_impl_disclosure_agree">알겠어요</string>
+    <string name="feature_onboarding_impl_privacy_open">개인정보처리방침 보기</string>
 
     <string name="feature_onboarding_impl_notification_title">알림을 켜 주세요</string>
     <string name="feature_onboarding_impl_notification_body">확인이 필요한 앱을 찾으면 알림으로 알려 드려요.</string>
@@ -23,7 +25,7 @@
 
     <string name="feature_onboarding_impl_usage_title">사용 기록 보기를 켜 주세요</string>
     <string name="feature_onboarding_impl_usage_body">어떤 앱이 광고를 띄웠는지 찾으려면 필요해요.</string>
-    <string name="feature_onboarding_impl_usage_how">다음 화면에서 폰주치의를 찾아 스위치를 켜고, 뒤로 돌아와 주세요.</string>
+    <string name="feature_onboarding_impl_usage_how">[설정 열기]를 누르면 나오는 목록에서 폰주치의를 찾아 스위치를 켜 주세요. 켠 뒤 뒤로 가기를 누르면 이 화면으로 돌아와요.</string>
     <string name="feature_onboarding_impl_usage_open">설정 열기</string>
     <string name="feature_onboarding_impl_usage_granted_title">켜졌어요</string>
     <string name="feature_onboarding_impl_usage_granted_body">이제 광고를 띄우는 앱을 찾을 수 있어요.</string>

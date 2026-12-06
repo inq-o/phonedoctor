@@ -38,8 +38,9 @@ private val LightColorScheme = lightColorScheme(
     surface = SurfaceLight,
     onSurface = OnBackground,
     surfaceVariant = SurfaceVariantLight,
-    onSurfaceVariant = OnBackground,
+    onSurfaceVariant = OnBackgroundMuted,
     outline = OutlineLight,
+    outlineVariant = OutlineVariantLight,
     // M3 기본(보라 계열)이 확인창·선택 칩·스위치 바탕에 새지 않게 같은 팔레트로 덮는다
     primaryContainer = BadgeInfoBg,
     onPrimaryContainer = BadgeInfoInk,
@@ -67,8 +68,9 @@ private val DarkColorScheme = darkColorScheme(
     surface = SurfaceDark,
     onSurface = OnBackgroundDark,
     surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = OnBackgroundDark,
+    onSurfaceVariant = OnBackgroundMutedDark,
     outline = OutlineDark,
+    outlineVariant = OutlineVariantDark,
     primaryContainer = BadgeInfoBgDark,
     onPrimaryContainer = BadgeInfoInkDark,
     secondary = OutlineDark,
@@ -88,6 +90,24 @@ private val DarkColorScheme = darkColorScheme(
 data class StatusColors(val safe: Color, val caution: Color, val onStatus: Color)
 
 val LocalStatusColors = staticCompositionLocalOf { StatusColors(Safe, Caution, OnPrimary) }
+
+/** 상태 카드 색 (홈 맨 위). 확인 필요는 호박색, 괜찮음·안내는 옅은 청록 */
+@Immutable
+data class CardColors(
+    val attention: Color,
+    val onAttention: Color,
+    val attentionAccent: Color,
+    val attentionAccentBg: Color,
+    val calm: Color,
+    val onCalm: Color,
+)
+
+private val LightCards = CardColors(AttentionContainer, OnAttentionContainer, AttentionAccent, AttentionAccentBg, CalmContainer, OnCalmContainer)
+private val DarkCards = CardColors(
+    AttentionContainerDark, OnAttentionContainerDark, AttentionAccentDark, AttentionAccentBgDark, CalmContainerDark, OnCalmContainerDark,
+)
+
+val LocalCardColors = staticCompositionLocalOf { LightCards }
 
 /** 배지 한 종류의 글자·바탕 */
 @Immutable
@@ -118,7 +138,11 @@ fun PhoneDoctorTheme(
     content: @Composable () -> Unit,
 ) {
     val status = if (darkTheme) StatusColors(SafeDark, CautionDark, OnPrimaryDark) else StatusColors(Safe, Caution, OnPrimary)
-    CompositionLocalProvider(LocalStatusColors provides status, LocalBadgeColors provides if (darkTheme) DarkBadges else LightBadges) {
+    CompositionLocalProvider(
+        LocalStatusColors provides status,
+        LocalBadgeColors provides if (darkTheme) DarkBadges else LightBadges,
+        LocalCardColors provides if (darkTheme) DarkCards else LightCards,
+    ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
             typography = Typography,

@@ -1,5 +1,15 @@
 package io.github.inq_o.phonedoctor.feature.onboarding.impl
 
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import io.github.inq_o.phonedoctor.core.designsystem.component.PdDoneMark
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -33,8 +43,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.inq_o.phonedoctor.core.designsystem.component.PdOutlinedButton
 import io.github.inq_o.phonedoctor.core.designsystem.component.PdPrimaryButton
 import io.github.inq_o.phonedoctor.core.designsystem.component.SeniorScreen
-import io.github.inq_o.phonedoctor.core.designsystem.component.StatusCircle
-import io.github.inq_o.phonedoctor.core.designsystem.component.StatusKind
 import io.github.inq_o.phonedoctor.core.designsystem.theme.PhoneDoctorTheme
 
 @Composable
@@ -73,6 +81,8 @@ fun OnboardingScreen(
         onConnectFamily = { viewModel.finish(connectFamily = true) },
         modifier = modifier,
         onAnswerStats = viewModel::answerStats,
+        onBack = viewModel::back,
+        onOpenPrivacy = { context.startFirst(listOf(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))) },
     )
 }
 
@@ -100,9 +110,11 @@ internal fun OnboardingScreen(
     siteAccessGranted: Boolean = false,
     onOpenSiteAccess: () -> Unit = {},
     onAnswerStats: (Boolean) -> Unit = {},
+    onBack: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {},
 ) {
-    // 첫 설정 중에는 뒤로 가기로 앱이 닫히지 않게 한다 (앞 단계로도 돌아가지 않음: 고지는 이미 읽음)
-    BackHandler(enabled = state.index > 0) {}
+    // 뒤로 가기는 앞 단계로 간다. 첫 단계가 아니면 앱이 닫히지 않는다 (2026-12 QA: 눌러도 아무 일이 없었음)
+    BackHandler(enabled = state.index > 0, onBack = onBack)
     SeniorScreen(
         modifier = modifier,
         actions = {
@@ -146,9 +158,12 @@ internal fun OnboardingScreen(
             }
         },
     ) {
+        StepBar(state.steps.size, state.index)
+        Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.feature_onboarding_impl_step, state.steps.size, state.index + 1),
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(24.dp))
@@ -167,6 +182,12 @@ internal fun OnboardingScreen(
                         },
                     ),
                 )
+                // 가족 연결 빌드도 익명 통계를 쓰면 그것까지 밝힌다 (위 문장은 가족 연결만 말함)
+                if (OnboardingStep.FAMILY in state.steps && OnboardingStep.DETECTION_STATS in state.steps) {
+                    Body(stringResource(R.string.feature_onboarding_impl_disclosure_body_4_stats))
+                }
+                // 동의 전에 방침 전문을 볼 수 있게 (2026-12 QA)
+                PdOutlinedButton(stringResource(R.string.feature_onboarding_impl_privacy_open), onOpenPrivacy)
             }
             OnboardingStep.NOTIFICATION -> {
                 Title(stringResource(R.string.feature_onboarding_impl_notification_title))
@@ -174,7 +195,7 @@ internal fun OnboardingScreen(
             }
             OnboardingStep.USAGE_ACCESS ->
                 if (state.usageAccessGranted) {
-                    StatusCircle(StatusKind.OK)
+                    PdDoneMark(Modifier.align(Alignment.CenterHorizontally), size = 112.dp)
                     Spacer(Modifier.height(24.dp))
                     Title(stringResource(R.string.feature_onboarding_impl_usage_granted_title))
                     Body(stringResource(R.string.feature_onboarding_impl_usage_granted_body))
@@ -191,7 +212,7 @@ internal fun OnboardingScreen(
             }
             OnboardingStep.NOTIFICATION_ACCESS ->
                 if (siteAccessGranted) {
-                    StatusCircle(StatusKind.OK)
+                    PdDoneMark(Modifier.align(Alignment.CenterHorizontally), size = 112.dp)
                     Spacer(Modifier.height(24.dp))
                     Title(stringResource(R.string.feature_onboarding_impl_usage_granted_title))
                     Body(stringResource(R.string.feature_onboarding_impl_site_access_granted_body))
@@ -210,6 +231,22 @@ internal fun OnboardingScreen(
         }
     }
 }
+
+/** 단계 막대: 지난 단계와 지금 단계는 채운다. 뜻은 아래 "N단계 중 M단계" 문장이 말하므로 낭독에서는 뺀다 */
+@Composable
+private fun StepBar(count: Int, index: Int) {
+    Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        repeat(count) { i ->
+            Box(
+                Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp))
+                    .background(if (i <= index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+            )
+        }
+    }
+}
+
+/** 개인정보처리방침 (docs/privacy-policy.md를 GitHub Pages로 공개, 원스토어 등록 정보와 같은 주소) */
+internal const val PRIVACY_POLICY_URL = "https://inq-o.github.io/phonedoctor/privacy-policy.html"
 
 @Composable
 private fun Title(text: String) {

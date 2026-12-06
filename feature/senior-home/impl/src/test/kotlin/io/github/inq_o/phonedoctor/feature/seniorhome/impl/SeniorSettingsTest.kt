@@ -38,7 +38,7 @@ class SeniorSettingsTest {
 
     @Test
     fun strongModeIsHiddenUnlessDeviceOwner() = runTest(dispatcher) {
-        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats()).also { it.io = dispatcher }
+        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats(), NoSymptoms()).also { it.io = dispatcher }
         vm.refreshStrongMode()
         advanceUntilIdle()
         assertNull(vm.uiState.value.strongMode)
@@ -48,7 +48,7 @@ class SeniorSettingsTest {
     fun strongModeListsSuspendedAppsAndTogglesInstallBlock() = runTest(dispatcher) {
         strong.active = true
         strong.suspended += listOf("com.ad", "com.gone")
-        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats()).also { it.io = dispatcher }
+        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats(), NoSymptoms()).also { it.io = dispatcher }
         vm.refreshStrongMode()
         advanceUntilIdle()
         val ui = vm.uiState.value.strongMode!!
@@ -70,7 +70,7 @@ class SeniorSettingsTest {
 
     @Test
     fun renameTrimsAndRejectsBadLengths() = runTest(dispatcher) {
-        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats())
+        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats(), NoSymptoms())
         advanceUntilIdle()
         assertNull(vm.uiState.value.displayName)
         vm.rename("   ")
@@ -85,7 +85,7 @@ class SeniorSettingsTest {
 
     @Test
     fun deleteRunsOnceAndReportsFailures() = runTest(dispatcher) {
-        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats())
+        val vm = SeniorSettingsViewModel(family, strong, apps, SettingsStats(), NoSymptoms())
         val gate = CompletableDeferred<Unit>().also { family.gate = it }
         vm.deleteAll()
         vm.deleteAll()
@@ -111,7 +111,7 @@ class SeniorSettingsTest {
     @Test
     fun releaseBuildHidesFamilySettings() {
         family.available = false
-        assertFalse(SeniorSettingsViewModel(family, strong, apps, SettingsStats()).uiState.value.familyAvailable)
+        assertFalse(SeniorSettingsViewModel(family, strong, apps, SettingsStats(), NoSymptoms()).uiState.value.familyAvailable)
     }
 
     private class SettingsFamily : FamilyRepository {
@@ -184,4 +184,15 @@ private class SettingsStats(override val available: Boolean = false) : Detection
         enabled.value = on
         asked.value = true
     }
+}
+
+private class NoSymptoms : io.github.inq_o.phonedoctor.core.data.SymptomRepository {
+    override val openAlerts: Flow<List<io.github.inq_o.phonedoctor.core.model.SymptomAlert>> = flowOf(emptyList())
+    override val latestScan: Flow<io.github.inq_o.phonedoctor.core.model.ScanRun?> = flowOf(null)
+    override val scanning: kotlinx.coroutines.flow.StateFlow<Boolean> = MutableStateFlow(false)
+    override fun alert(id: Long): Flow<io.github.inq_o.phonedoctor.core.model.SymptomAlert?> = flowOf(null)
+    override fun recentScans(limit: Int): Flow<List<io.github.inq_o.phonedoctor.core.model.ScanRun>> = flowOf(emptyList())
+    override fun dailyCounts(days: Long): Flow<List<io.github.inq_o.phonedoctor.core.model.DailyAppCount>> = flowOf(emptyList())
+    override suspend fun recordOutcome(id: Long, outcome: io.github.inq_o.phonedoctor.core.model.AlertOutcome) = Unit
+    override suspend fun confirmRemoved(id: Long, requested: Boolean): Boolean? = null
 }

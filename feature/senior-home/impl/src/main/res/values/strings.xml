@@ -23,6 +23,17 @@
     <string name="feature_senior_home_impl_settings_stats_title">판정 개선 돕기</string>
     <string name="feature_senior_home_impl_settings_stats_switch">감지 기록을 익명으로 보내기</string>
     <string name="feature_senior_home_impl_settings_stats_body">쓰지 않았는데 화면에 뜬 앱의 이름·화면 이름·횟수를 하루 한 번 보내요. 누가 보냈는지는 남지 않고, 사진·문자·연락처·위치는 보내지 않아요. 켜면 최근 7일 기록부터 보내요.</string>
+    <string name="feature_senior_home_impl_settings_notifications_title">알림</string>
+    <string name="feature_senior_home_impl_settings_notifications_on">알림이 켜져 있어요. 광고를 띄우는 앱을 찾으면 바로 알려 드려요.</string>
+    <string name="feature_senior_home_impl_settings_notifications_off">알림이 꺼져 있어요. 켜 두면 광고를 띄우는 앱을 찾았을 때 바로 알려 드려요.</string>
+    <string name="feature_senior_home_impl_settings_notifications_open">알림 설정 보기</string>
+    <string name="feature_senior_home_impl_settings_about_title">폰주치의 정보</string>
+    <string name="feature_senior_home_impl_settings_about_body">쓰지 않았는데 화면에 뜨는 광고를 찾아, 그 광고를 띄운 앱을 알려 드려요. 지울지는 직접 정하세요.</string>
+    <string name="feature_senior_home_impl_settings_version">버전 %1$s</string>
+    <string name="feature_senior_home_impl_settings_privacy">개인정보처리방침 보기</string>
+    <string name="feature_senior_home_impl_settings_kept_title">계속 쓰기로 한 앱</string>
+    <string name="feature_senior_home_impl_settings_kept_body">[계속 쓸게요]를 누른 앱은 다시 묻지 않아요. 잘못 눌렀다면 아래 버튼을 눌러 주세요. 다음에 살펴볼 때부터 다시 찾아요.</string>
+    <string name="feature_senior_home_impl_settings_unkeep">%1$s 다시 살펴보기</string>
     <string name="feature_senior_home_impl_settings_text_title">글자 크기</string>
     <string name="feature_senior_home_impl_settings_text_sample">글자가 작으면 폰 설정에서 키울 수 있어요. 폰주치의도 그 크기를 따라가요.</string>
     <string name="feature_senior_home_impl_settings_text_open">글자 크기 설정 열기</string>
@@ -44,11 +55,20 @@
     <string name="feature_senior_home_impl_link_request_body">눌러서 답해 주세요</string>
 
     <string name="feature_senior_home_impl_ok_title">지금은 확인할 앱이 없어요</string>
+    <string name="feature_senior_home_impl_label_ok">괜찮아요</string>
+    <string name="feature_senior_home_impl_label_attention">살펴볼 앱이 있어요</string>
+    <string name="feature_senior_home_impl_label_off">설정이 필요해요</string>
+    <string name="feature_senior_home_impl_label_watching">지켜보는 중</string>
+    <string name="feature_senior_home_impl_first_day_title">오늘부터 지켜볼게요</string>
+    <string name="feature_senior_home_impl_first_day_body">광고를 띄우는 앱은 폰을 쓰는 동안 하루쯤 지켜봐야 찾을 수 있어요. 찾으면 바로 알려 드릴게요.</string>
+    <string name="feature_senior_home_impl_scanning_body">지금 살펴보고 있어요…</string>
+    <string name="feature_senior_home_impl_scan_done">방금 다 살펴봤어요. 새로 찾은 앱은 없어요.</string>
     <string name="feature_senior_home_impl_last_scan_today">오늘 %1$s에 살펴봤어요</string>
     <string name="feature_senior_home_impl_last_scan_date">%1$d월 %2$d일 %3$s에 살펴봤어요</string>
     <string name="feature_senior_home_impl_last_scan_none">아직 살펴보지 않았어요</string>
     <string name="feature_senior_home_impl_scope">쓰지 않았는데 화면에 뜨는 광고를 찾아요. 다른 화면 위에 겹쳐 뜨는 광고는 찾지 못할 수 있어요.</string>
-    <string name="feature_senior_home_impl_notifications_off">알림이 꺼져 있어요. 확인할 앱이 생기면 이 화면에서 볼 수 있어요.</string>
+    <string name="feature_senior_home_impl_notifications_off">알림이 꺼져 있어요. 켜 두면 광고를 띄우는 앱을 찾았을 때 바로 알려 드려요.</string>
+    <string name="feature_senior_home_impl_notifications_open">알림 켜기</string>
 
     <string name="feature_senior_home_impl_attention_title">확인이 필요한 앱이 %1$d개 있어요</string>
     <string name="feature_senior_home_impl_attention_body">눌러서 살펴보세요</string>
@@ -60,26 +80,27 @@
     <string name="feature_senior_home_impl_usage_open">켜러 가기</string>
 
     <!-- 홈 메뉴 칸 (ux-flows S1). 반쪽 폭에 22sp로 들어가게 짧게 -->
-    <string name="feature_senior_home_impl_menu_scan">살펴보기</string>
-    <string name="feature_senior_home_impl_scanning_short">살펴보는 중</string>
+    <string name="feature_senior_home_impl_menu_scan">지금 살펴보기</string>
+    <string name="feature_senior_home_impl_scanning_short">살펴보는 중…</string>
     <string name="feature_senior_home_impl_menu_family">가족</string>
 
-    <string name="feature_senior_home_impl_history_title">검사 기록</string>
+    <string name="feature_senior_home_impl_history_title">살펴본 기록</string>
     <string name="feature_senior_home_impl_back">뒤로</string>
-    <string name="feature_senior_home_impl_history_apps">쓰지 않았는데 화면에 뜬 앱 (최근 7일)</string>
+    <string name="feature_senior_home_impl_history_apps">쓰지 않았는데 화면에 뜬 앱</string>
     <string name="feature_senior_home_impl_history_apps_note">짧은 시간에 여러 번 뜨거나 광고 화면으로 뜬 앱만 광고로 보고 알려 드려요. 전화나 결제처럼 저절로 뜨는 화면도 여기 보일 수 있어요.</string>
     <string name="feature_senior_home_impl_history_apps_empty">쓰지 않았는데 화면에 뜬 앱이 없어요</string>
-    <string name="feature_senior_home_impl_history_app_row">%1$d월 %2$d일 · %3$d번</string>
-    <string name="feature_senior_home_impl_history_app_row_over">%1$d월 %2$d일 · %3$d번 · 광고로 봤어요</string>
+    <string name="feature_senior_home_impl_history_app_row">7일 동안 %1$d번 · 마지막 %2$d월 %3$d일</string>
+    <string name="feature_senior_home_impl_history_app_total">7일 동안 %1$d번</string>
+    <string name="feature_senior_home_impl_history_tag_ad">광고로 봤어요</string>
+    <string name="feature_senior_home_impl_history_tag_removed">지운 앱</string>
     <string name="feature_senior_home_impl_history_runs">살펴본 기록</string>
     <string name="feature_senior_home_impl_history_runs_empty">아직 살펴본 기록이 없어요</string>
     <string name="feature_senior_home_impl_run_time">%1$d월 %2$d일 %3$s</string>
-    <string name="feature_senior_home_impl_run_ok">화면 전환 %1$d번을 살펴봤고, 쓰지 않았는데 뜬 것은 %2$d번이에요</string>
-    <string name="feature_senior_home_impl_run_ok_hold">화면 전환 %1$d번을 살펴봤고, 쓰지 않았는데 뜬 것은 %2$d번이에요. %3$d번은 판단을 미뤘어요</string>
+    <string name="feature_senior_home_impl_run_ok">앱 화면이 바뀐 %1$d번을 살펴봤어요. 쓰지 않았는데 뜬 것은 %2$d번이에요</string>
     <string name="feature_senior_home_impl_run_no_permission">사용 기록 보기가 꺼져 있어 살펴보지 못했어요</string>
     <string name="feature_senior_home_impl_run_locked">폰이 잠겨 있어 살펴보지 못했어요</string>
-    <string name="feature_senior_home_impl_run_query_null">사용 기록을 받지 못했어요</string>
+    <string name="feature_senior_home_impl_run_query_null">이번에는 폰이 사용 기록을 주지 않았어요. 다음에 다시 살펴봐요</string>
     <string name="feature_senior_home_impl_run_clock">폰 시간이 바뀌어 이번 기록은 쓰지 않았어요</string>
     <string name="feature_senior_home_impl_run_error">살펴보는 중 문제가 생겼어요</string>
-    <string name="feature_senior_home_impl_run_quarantined">폰을 다시 켜면서 시간이 바뀌어 판단을 멈췄어요</string>
+    <string name="feature_senior_home_impl_run_quarantined">폰을 다시 켜면서 시간이 바뀌어 이번에는 건너뛰었어요</string>
 </resources>

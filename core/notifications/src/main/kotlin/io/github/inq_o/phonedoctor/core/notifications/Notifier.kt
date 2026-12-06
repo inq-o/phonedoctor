@@ -1,6 +1,7 @@
 package io.github.inq_o.phonedoctor.core.notifications
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -75,6 +76,12 @@ interface Notifier {
     fun notifySiteAds(alert: SiteAlert, stillOn: Boolean)
 
     fun cancelSite(site: String)
+
+    /** (시니어) 사용 기록 보기가 꺼져 광고를 찾지 못함. 하루에 한 번까지만 알린다 */
+    fun notifyUsageOff() = Unit
+
+    /** 사용 기록 보기가 다시 켜짐 */
+    fun cancelUsageOff() = Unit
 }
 
 class SystemNotifier @Inject constructor(
@@ -111,6 +118,8 @@ class SystemNotifier @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pending)
             .setAutoCancel(true)
+            // 폰주치의를 보고 있으면 화면 위로 튀어나오지 않게 한다: 홈에 같은 내용이 바로 보인다 (2026-12 QA)
+            .setSilent(appInForeground())
             .build()
         try {
             NotificationManagerCompat.from(context).notify(alert.id.toInt(), notification)
@@ -397,6 +406,46 @@ class SystemNotifier @Inject constructor(
 
     private fun launchIntent(): Intent? = context.packageManager.getLaunchIntentForPackage(context.packageName)
 
+    private fun appInForeground(): Boolean {
+        val state = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(state)
+        return state.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    }
+
+    override fun notifyUsageOff() {
+        if (!canNotify()) return
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        // 15분마다 검사하므로, 지워도 계속 다시 뜨지 않게 하루 한 번까지만
+        if (now - prefs.getLong(KEY_USAGE_OFF_AT, 0L) < USAGE_OFF_INTERVAL_MS) return
+        ensureChannel()
+        val launch = launchIntent() ?: return
+        launch.data = notificationUri("usage-off", "0")
+        val pending = PendingIntent.getActivity(context, USAGE_OFF_NOTIFICATION_ID, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val text = context.getString(R.string.core_notifications_usage_off_text)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ALERTS)
+            .setSmallIcon(R.drawable.core_notifications_ic_alert)
+            .setContentTitle(context.getString(R.string.core_notifications_usage_off_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .setSilent(appInForeground())
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(USAGE_OFF_NOTIFICATION_ID, notification)
+            prefs.edit().putLong(KEY_USAGE_OFF_AT, now).apply()
+        } catch (e: SecurityException) {
+            // 확인 직후 권한이 꺼진 경우
+        }
+    }
+
+    override fun cancelUsageOff() {
+        NotificationManagerCompat.from(context).cancel(USAGE_OFF_NOTIFICATION_ID)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_USAGE_OFF_AT).apply()
+    }
+
     private fun nameOrFallback(name: String?): String =
         name?.trim()?.ifEmpty { null } ?: context.getString(R.string.core_notifications_family_fallback)
 
@@ -472,6 +521,12 @@ class SystemNotifier @Inject constructor(
 
         /** 사이트 알림은 tag(site:주소)로 구분한다 */
         private const val SITE_NOTIFICATION_ID = 3
+
+        /** 사용 기록 보기 꺼짐 알림 */
+        private const val USAGE_OFF_NOTIFICATION_ID = 4
+        private const val PREFS = "notifier"
+        private const val KEY_USAGE_OFF_AT = "usage_off_at"
+        private const val USAGE_OFF_INTERVAL_MS = 24 * 60 * 60 * 1000L
 
         /** 연결 알림은 tag(linkId)로 구분한다. tag 없는 요청 알림과는 ID가 같아도 겹치지 않는다 */
         private const val LINK_NOTIFICATION_ID = 1

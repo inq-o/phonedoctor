@@ -91,6 +91,11 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
+    /** 앞 단계로 (뒤로 가기). 첫 단계에서는 아무것도 하지 않는다: 첫 설정 중에 앱이 닫히지 않게 */
+    fun back() {
+        state.update { if (it.index > 0) it.copy(index = it.index - 1) else it }
+    }
+
     fun next() {
         val s = state.value
         if (s.index < s.steps.lastIndex) {

@@ -1,6 +1,8 @@
 package io.github.inq_o.phonedoctor.core.data
 
 import io.github.inq_o.phonedoctor.core.database.AlertLocalDao
+import io.github.inq_o.phonedoctor.core.database.AllowEntryDao
+import io.github.inq_o.phonedoctor.core.database.AllowEntryEntity
 import io.github.inq_o.phonedoctor.core.database.ScanRunDao
 import io.github.inq_o.phonedoctor.core.database.SymptomEventDao
 import io.github.inq_o.phonedoctor.core.model.AlertOutcome
@@ -14,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -28,12 +31,33 @@ interface SymptomRepository {
 
     val scanning: StateFlow<Boolean>
 
+    /** 사용 기록을 끝까지 살펴본 첫 검사 시각 (보관 기간 안에서). 아직 없으면 null */
+    val firstScanAt: Flow<Long?> get() = flowOf(null)
+
     fun alert(id: Long): Flow<SymptomAlert?>
 
     fun recentScans(limit: Int = 30): Flow<List<ScanRun>>
 
     /** 최근 [days]일의 앱별 하루 횟수 */
     fun dailyCounts(days: Long = 7): Flow<List<DailyAppCount>>
+
+    /** 요청 근거 날짜에 광고로 본 시각들 (앱 확인 화면의 시각 목록) */
+    suspend fun evidenceTimes(id: Long): List<Long> = emptyList()
+
+    /** 요청한 앱을 이 폰에 처음 설치한 시각. 지워졌거나 못 읽으면 null */
+    suspend fun installedAt(id: Long): Long? = null
+
+    /**
+     * 시니어가 [계속 쓸게요]를 누름 (가족에게 보내지 않은 요청만). 이 판을 허용 목록에 넣고 요청을 닫는다.
+     * 같은 판은 다시 묻지 않고, 앱이 업데이트되면 새로 센다 (FR-007 허용과 같은 규칙)
+     */
+    suspend fun keep(id: Long) = Unit
+
+    /** 시니어가 [계속 쓸게요]로 남긴 앱 중 아직 이 폰에 있는 것 (설정에서 되돌리기) */
+    val keptApps: Flow<List<KeptApp>> get() = flowOf(emptyList())
+
+    /** [계속 쓸게요]를 되돌린다: 다음 검사부터 이 판도 다시 센다 */
+    suspend fun unkeep(app: KeptApp) = Unit
 
     /** 삭제 시도의 결과를 남긴다. 실패는 요청을 닫지 않는다 */
     suspend fun recordOutcome(id: Long, outcome: AlertOutcome)
@@ -52,6 +76,7 @@ fun interface DeclineNudgeScheduler {
 
 class DefaultSymptomRepository @Inject constructor(
     private val alertDao: AlertLocalDao,
+    private val allowDao: AllowEntryDao,
     private val scanRunDao: ScanRunDao,
     private val symptomDao: SymptomEventDao,
     private val installedApps: InstalledApps,
@@ -65,6 +90,8 @@ class DefaultSymptomRepository @Inject constructor(
 
     override val scanning: StateFlow<Boolean> = scanner.scanning
 
+    override val firstScanAt: Flow<Long?> = scanRunDao.observeFirst(ScanResult.OK.name)
+
     override fun alert(id: Long): Flow<SymptomAlert?> = alertDao.observe(id).map { it?.toModel() }
 
     override fun recentScans(limit: Int): Flow<List<ScanRun>> = scanRunDao.observeRecent(limit).map { list -> list.map { it.toModel() } }
@@ -76,12 +103,46 @@ class DefaultSymptomRepository @Inject constructor(
                 val saved = alertDao.all().associate { it.packageName to it.label }
                 list.groupBy { Triple(it.packageName, it.signingCertSha256, it.versionCode) }
                     .flatMap { (app, times) ->
-                        val label = installedApps.label(app.first) ?: saved[app.first] ?: app.first
-                        SymptomPolicy.days(times).map { DailyAppCount(app.first, label, it.date, it.count, SymptomPolicy.qualifies(it)) }
+                        val current = installedApps.label(app.first)
+                        val label = current ?: saved[app.first] ?: app.first
+                        SymptomPolicy.days(times).map {
+                            DailyAppCount(app.first, label, it.date, it.count, SymptomPolicy.qualifies(it), installed = current != null)
+                        }
                     }
                     .sortedWith(compareByDescending<DailyAppCount> { it.date }.thenByDescending { it.count })
             }
             .flowOn(Dispatchers.IO)
+
+    override val keptApps: Flow<List<KeptApp>> = allowDao.observeBy(KEPT_BY_SENIOR)
+        .map { rows ->
+            rows.mapNotNull { row ->
+                val label = installedApps.label(row.packageName) ?: return@mapNotNull null
+                KeptApp(row.packageName, row.signingCertSha256, row.versionCode, label)
+            }
+        }
+        .flowOn(Dispatchers.IO)
+
+    override suspend fun unkeep(app: KeptApp) = withContext(Dispatchers.IO) {
+        allowDao.delete(app.packageName, app.signingCertSha256, app.versionCode)
+    }
+
+    override suspend fun evidenceTimes(id: Long): List<Long> = withContext(Dispatchers.IO) {
+        val alert = alertDao.get(id) ?: return@withContext emptyList()
+        symptomDao.times(alert.packageName, alert.signingCertSha256, alert.versionCode, alert.date)
+            .filter { it.localDate == alert.date }
+            .map { it.resumedAt }
+    }
+
+    override suspend fun installedAt(id: Long): Long? = withContext(Dispatchers.IO) {
+        val alert = alertDao.get(id) ?: return@withContext null
+        installedApps.details(alert.packageName)?.firstInstallTime
+    }
+
+    override suspend fun keep(id: Long) {
+        val alert = alertDao.get(id) ?: return
+        allowDao.insert(AllowEntryEntity(alert.packageName, alert.signingCertSha256, alert.versionCode, KEPT_BY_SENIOR, System.currentTimeMillis()))
+        recordOutcome(id, AlertOutcome.ALLOWED)
+    }
 
     override suspend fun recordOutcome(id: Long, outcome: AlertOutcome) {
         val alert = alertDao.get(id) ?: return
@@ -105,3 +166,9 @@ class DefaultSymptomRepository @Inject constructor(
         !installed
     }
 }
+
+/** 시니어가 [계속 쓸게요]로 남긴 앱 (허용 목록 한 줄) */
+data class KeptApp(val packageName: String, val signingCertSha256: String, val versionCode: Long, val label: String)
+
+/** 허용 목록의 allowedBy: 보호자가 아니라 시니어 본인이 [계속 쓸게요]로 남긴 줄 */
+const val KEPT_BY_SENIOR = "senior"
