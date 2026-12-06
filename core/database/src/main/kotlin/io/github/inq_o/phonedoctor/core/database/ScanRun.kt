@@ -44,6 +44,10 @@ interface ScanRunDao {
     @Query("SELECT MAX(startedAt) FROM scan_run")
     suspend fun latestStartedAt(): Long?
 
+    /** 이 결과로 끝난 가장 이른 검사 시각 (홈의 "지켜보기 시작했어요" 판단) */
+    @Query("SELECT MIN(startedAt) FROM scan_run WHERE result = :result")
+    fun observeFirst(result: String): Flow<Long?>
+
     @Query("DELETE FROM scan_run WHERE startedAt < :before")
     suspend fun deleteOlderThan(before: Long)
 }

@@ -3,6 +3,7 @@ package io.github.inq_o.phonedoctor.feature.seniorhome.impl
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,11 +41,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.inq_o.phonedoctor.core.data.DISPLAY_NAME_MAX
+import io.github.inq_o.phonedoctor.core.data.KeptApp
+import io.github.inq_o.phonedoctor.core.designsystem.component.PdBackButton
 import io.github.inq_o.phonedoctor.core.designsystem.component.PdButtonPair
+import io.github.inq_o.phonedoctor.core.designsystem.component.PdCard
 import io.github.inq_o.phonedoctor.core.designsystem.component.PdOutlinedButton
 import io.github.inq_o.phonedoctor.core.designsystem.component.PdPrimaryButton
 import io.github.inq_o.phonedoctor.core.designsystem.component.SeniorScreen
@@ -60,6 +65,10 @@ fun SeniorSettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var notificationsOn by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
+    val version = remember {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+    }
     // 지우는 도중 뒤로 가면 화면과 함께 작업이 취소돼 반쯤 지운 채 남는다
     BackHandler(enabled = state.working) {}
     SeniorSettingsScreen(
@@ -74,19 +83,44 @@ fun SeniorSettingsScreen(
         onBlockUnknownSources = viewModel::setUnknownSourcesBlocked,
         onUnsuspend = viewModel::unsuspend,
         onStatsChange = viewModel::setStatsEnabled,
+        notificationsOn = notificationsOn,
+        onOpenNotifications = { context.openNotificationSettings() },
+        version = version,
+        onOpenPrivacy = { context.openUrl(PRIVACY_POLICY_URL) },
+        onUnkeep = viewModel::unkeep,
     )
     LifecycleResumeEffect(Unit) {
+        notificationsOn = NotificationManagerCompat.from(context).areNotificationsEnabled()
         viewModel.refreshStrongMode()
         onPauseOrDispose {}
     }
 }
 
-/** 글자 크기는 폰 설정을 그대로 따른다 (ux-flows 원칙 7). 폰마다 화면이 달라 디스플레이 설정을 연다 */
+/**
+ * 글자 크기는 폰 설정을 그대로 따른다 (ux-flows 원칙 7). 글자 크기 화면(Android 13+ "글자와 화면")이 있으면 그 화면을,
+ * 없으면 디스플레이 설정을 연다 (2026-12 QA: 디스플레이 설정에서 글자 크기를 다시 찾아야 했음)
+ */
 private fun Context.openTextSize() {
+    for (action in listOf("android.settings.TEXT_READING_SETTINGS", Settings.ACTION_DISPLAY_SETTINGS, Settings.ACTION_SETTINGS)) {
+        try {
+            startActivity(Intent(action))
+            return
+        } catch (e: ActivityNotFoundException) {
+            continue
+        } catch (e: SecurityException) {
+            continue
+        }
+    }
+}
+
+/** 개인정보처리방침 (원스토어 등록 정보와 같은 주소) */
+internal const val PRIVACY_POLICY_URL = "https://inq-o.github.io/phonedoctor/privacy-policy.html"
+
+private fun Context.openUrl(url: String) {
     try {
-        startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: ActivityNotFoundException) {
-        startActivity(Intent(Settings.ACTION_SETTINGS))
+        // 브라우저가 없는 폰
     }
 }
 
@@ -104,23 +138,40 @@ internal fun SeniorSettingsScreen(
     onBlockUnknownSources: (Boolean) -> Unit = {},
     onUnsuspend: (String) -> Unit = {},
     onStatsChange: (Boolean) -> Unit = {},
+    notificationsOn: Boolean = true,
+    onOpenNotifications: () -> Unit = {},
+    version: String = "",
+    onOpenPrivacy: () -> Unit = {},
+    onUnkeep: (KeptApp) -> Unit = {},
 ) {
     var renaming by rememberSaveable { mutableStateOf(false) }
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     SeniorScreen(
         modifier = modifier,
-        topBar = {
-            Text(
-                stringResource(R.string.feature_senior_home_impl_settings),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).semantics { heading() },
-            )
-        },
-        actions = { PdPrimaryButton(stringResource(R.string.feature_senior_home_impl_settings_home), onBack) },
+        centered = false,
+        topBar = { PdBackButton(stringResource(R.string.feature_senior_home_impl_settings_home), onBack) },
     ) {
+        Text(
+            stringResource(R.string.feature_senior_home_impl_settings),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp).semantics { heading() },
+        )
         state.result?.let { ResultText(it) }
         if (state.working) CircularProgressIndicator()
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // 알림: 첫 설정에서 [나중에]를 눌렀어도 여기서 켤 수 있다 (2026-12 QA)
+            Section(stringResource(R.string.feature_senior_home_impl_settings_notifications_title)) {
+                Body(
+                    stringResource(
+                        if (notificationsOn) R.string.feature_senior_home_impl_settings_notifications_on else R.string.feature_senior_home_impl_settings_notifications_off,
+                    ),
+                )
+                if (notificationsOn) {
+                    PdOutlinedButton(stringResource(R.string.feature_senior_home_impl_settings_notifications_open), onOpenNotifications)
+                } else {
+                    PdPrimaryButton(stringResource(R.string.feature_senior_home_impl_notifications_open), onOpenNotifications)
+                }
+            }
             if (state.familyAvailable) {
                 Section(stringResource(R.string.feature_senior_home_impl_settings_name_title)) {
                     // 정하지 않았으면 가족 폰에는 가족이 정한 이름이나 "연결한 폰"으로 보인다 (역할 이름 기본값 없음, ux-flows §2)
@@ -184,9 +235,22 @@ internal fun SeniorSettingsScreen(
                     Body(stringResource(R.string.feature_senior_home_impl_settings_stats_body))
                 }
             }
+            if (state.keptApps.isNotEmpty()) {
+                Section(stringResource(R.string.feature_senior_home_impl_settings_kept_title)) {
+                    Body(stringResource(R.string.feature_senior_home_impl_settings_kept_body))
+                    state.keptApps.forEach { app ->
+                        PdOutlinedButton(stringResource(R.string.feature_senior_home_impl_settings_unkeep, app.label), { onUnkeep(app) })
+                    }
+                }
+            }
             Section(stringResource(R.string.feature_senior_home_impl_settings_text_title)) {
                 Body(stringResource(R.string.feature_senior_home_impl_settings_text_sample))
                 PdOutlinedButton(stringResource(R.string.feature_senior_home_impl_settings_text_open), onOpenTextSize)
+            }
+            Section(stringResource(R.string.feature_senior_home_impl_settings_about_title)) {
+                Body(stringResource(R.string.feature_senior_home_impl_settings_about_body))
+                if (version.isNotEmpty()) Body(stringResource(R.string.feature_senior_home_impl_settings_version, version))
+                PdOutlinedButton(stringResource(R.string.feature_senior_home_impl_settings_privacy), onOpenPrivacy)
             }
             if (state.familyAvailable) {
                 Section(stringResource(R.string.feature_senior_home_impl_settings_delete_title)) {
@@ -219,17 +283,17 @@ internal fun SeniorSettingsScreen(
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth().semantics { heading() })
-        content()
-        Spacer(Modifier.height(8.dp))
-        HorizontalDivider()
+    PdCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth().semantics { heading() })
+            content()
+        }
     }
 }
 
 @Composable
 private fun Body(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth())
+    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth())
 }
 
 @Composable

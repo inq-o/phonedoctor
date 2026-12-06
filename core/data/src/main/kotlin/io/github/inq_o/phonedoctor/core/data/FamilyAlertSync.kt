@@ -214,7 +214,7 @@ internal class DefaultFamilyAlertSync @Inject constructor(
                 }
                 notice -> false
                 type == FamilyDecision.ALLOW -> {
-                    allowDao.insert(AllowEntryEntity(row.packageName, row.signingCertSha256, row.versionCode, guardianName.orEmpty(), now()))
+                    allowDao.insert(AllowEntryEntity(row.packageName, row.signingCertSha256, row.versionCode, guardianAllowedBy(guardianName), now()))
                     // 시니어 화면의 요청을 닫고, 서버에 "허용함" 결과를 보낼 것으로 표시
                     if (row.status == AlertStatus.OPEN.name) alertDao.setOutcome(row.id, AlertStatus.RESOLVED.name, AlertOutcome.ALLOWED.name, now())
                     row.status == AlertStatus.OPEN.name

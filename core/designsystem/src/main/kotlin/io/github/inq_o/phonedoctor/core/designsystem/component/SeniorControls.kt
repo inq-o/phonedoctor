@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,8 +89,9 @@ fun PdMenuTile(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
-        border = if (filled) null else BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+        shape = RoundedCornerShape(20.dp),
+        // 흰 채움 + 가는 테두리 + 청록 아이콘으로 누르는 칸임을 알린다 (굵은 테두리는 화면을 무겁게 함, 2026-12 QA)
+        border = if (filled) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = if (filled) {
             ButtonDefaults.buttonColors()
         } else {
@@ -102,7 +104,12 @@ fun PdMenuTile(
         modifier = modifier.heightIn(min = 104.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(32.dp))
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (filled || !enabled) LocalContentColor.current else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp),
+            )
             Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }
     }

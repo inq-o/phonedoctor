@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-private val ButtonShape = RoundedCornerShape(16.dp)
+private val ButtonShape = RoundedCornerShape(18.dp)
 private val ButtonPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp)
 
 /** 채운 버튼. 시니어 화면에는 한 화면에 하나만 둔다 (ux-flows.md 원칙 1). 높이 64dp 이상. 버튼이 둘이면 [PdButtonPair] */
@@ -60,6 +60,7 @@ fun PdOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -73,6 +74,10 @@ fun PdOutlinedButton(
         ),
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(8.dp))
+        }
         Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }

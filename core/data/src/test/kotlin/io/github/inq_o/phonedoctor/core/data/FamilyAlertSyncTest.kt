@@ -605,6 +605,9 @@ private class FakeAlertDao : AlertLocalDao {
 }
 
 private class FakeAllowDao : AllowEntryDao {
+    override suspend fun allowedBy(packageName: String, cert: String, versionCode: Long): String? =
+        entries.firstOrNull { it.packageName == packageName && it.signingCertSha256 == cert && it.versionCode == versionCode }?.allowedBy
+    override fun observeBy(allowedBy: String): Flow<List<AllowEntryEntity>> = flowOf(entries.filter { it.allowedBy == allowedBy })
     val entries = mutableListOf<AllowEntryEntity>()
     override suspend fun insert(entry: AllowEntryEntity) {
         if (entries.none { it.packageName == entry.packageName && it.versionCode == entry.versionCode }) entries += entry
@@ -622,6 +625,7 @@ private class FakeScanRunDao : ScanRunDao {
     override fun observeRecent(limit: Int): Flow<List<ScanRunEntity>> = flowOf(emptyList())
     override fun observeLatest(result: String): Flow<ScanRunEntity?> = flowOf(null)
     override suspend fun latestStartedAt() = latest
+    override fun observeFirst(result: String): Flow<Long?> = flowOf(null)
     override suspend fun deleteOlderThan(before: Long) = Unit
 }
 

@@ -1,5 +1,18 @@
 package io.github.inq_o.phonedoctor.feature.seniorhome.impl
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import io.github.inq_o.phonedoctor.core.designsystem.component.AppIcon
+import io.github.inq_o.phonedoctor.core.designsystem.component.PdBackButton
+import io.github.inq_o.phonedoctor.core.designsystem.component.PdCard
+import io.github.inq_o.phonedoctor.core.designsystem.component.SeniorMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,71 +63,98 @@ fun ScanHistoryScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewMod
     ScanHistoryScreen(state, onBack, modifier)
 }
 
-/** S4 검사 기록. 살펴보지 못한 때(권한 꺼짐·잠금)도 그대로 보여 준다 */
+/** 살펴본 기록에 보이는 검사 수. 15분마다 쌓여 길어지면 읽기 어렵다 (2026-12 QA) */
+private const val RUNS_SHOWN = 10
+
+/** 한 앱의 최근 7일 */
+private data class AppSummary(val packageName: String, val label: String, val total: Int, val lastDate: String, val qualifies: Boolean, val installed: Boolean)
+
+private fun summarize(apps: List<DailyAppCount>): List<AppSummary> =
+    apps.groupBy { it.packageName }.map { (pkg, days) ->
+        AppSummary(pkg, days.first().label, days.sumOf { it.count }, days.maxOf { it.date }, days.any { it.qualifies }, days.all { it.installed })
+    }.sortedWith(compareByDescending<AppSummary> { it.qualifies }.thenByDescending { it.lastDate }.thenByDescending { it.total })
+
+/** S4 살펴본 기록. 앱별로 묶어 보여 주고, 살펴보지 못한 때(권한 꺼짐·잠금)도 그대로 보여 준다 */
 @Composable
 internal fun ScanHistoryScreen(state: ScanHistoryUiState, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().safeDrawingPadding()) {
-        Text(
-            text = stringResource(R.string.feature_senior_home_impl_history_title),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).semantics { heading() },
-        )
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 24.dp)) {
-            // 무엇을 찾고 무엇을 못 찾는지. 홈에서 옮겨 왔다 (홈은 상태 문장만, ux-flows S1)
-            item { Text(stringResource(R.string.feature_senior_home_impl_scope), style = MaterialTheme.typography.bodyLarge) }
-            // 확인 요청 기준(SymptomPolicy.qualifies)을 넘지 않은 앱은 광고로 단정하지 않는다. 통화 수신·결제 단축 같은 정상 화면도 섞일 수 있음 (2026-12 실사용 오탐)
-            item { Section(stringResource(R.string.feature_senior_home_impl_history_apps)) }
-            item {
-                Text(
-                    stringResource(R.string.feature_senior_home_impl_history_apps_note),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                )
-            }
-            if (state.apps.isEmpty()) {
-                item { Line(stringResource(R.string.feature_senior_home_impl_history_apps_empty)) }
-            }
-            items(state.apps) { app ->
-                val date = runCatching { LocalDate.parse(app.date) }.getOrNull()
-                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    Text(app.label, style = MaterialTheme.typography.bodyLarge)
+    val apps = remember(state.apps) { summarize(state.apps) }
+    Box(modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = SeniorMaxWidth).fillMaxSize()) {
+            PdBackButton(stringResource(R.string.feature_senior_home_impl_settings_home), onBack)
+            LazyColumn(
+                Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item {
                     Text(
-                        text = if (date == null) {
-                            app.date
-                        } else {
-                            val row = if (app.qualifies) {
-                                R.string.feature_senior_home_impl_history_app_row_over
-                            } else {
-                                R.string.feature_senior_home_impl_history_app_row
-                            }
-                            stringResource(row, date.monthValue, date.dayOfMonth, app.count)
-                        },
+                        text = stringResource(R.string.feature_senior_home_impl_history_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp).semantics { heading() },
+                    )
+                }
+                // 무엇을 찾고 무엇을 못 찾는지. 홈에서 옮겨 왔다 (홈은 상태 문장만, ux-flows S1)
+                item { Text(stringResource(R.string.feature_senior_home_impl_scope), style = MaterialTheme.typography.bodyMedium) }
+                // 확인 요청 기준(SymptomPolicy.qualifies)을 넘지 않은 앱은 광고로 단정하지 않는다. 통화 수신·결제 단축 같은 정상 화면도 섞일 수 있음 (2026-12 실사용 오탐)
+                item { Section(stringResource(R.string.feature_senior_home_impl_history_apps)) }
+                item {
+                    Text(
+                        stringResource(R.string.feature_senior_home_impl_history_apps_note),
                         style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                HorizontalDivider()
-            }
-            item { Section(stringResource(R.string.feature_senior_home_impl_history_runs)) }
-            if (state.runs.isEmpty()) {
-                item { Line(stringResource(R.string.feature_senior_home_impl_history_runs_empty)) }
-            }
-            items(state.runs) { run ->
-                val time = zoned(run.startedAt)
-                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    Text(
-                        stringResource(R.string.feature_senior_home_impl_run_time, time.monthValue, time.dayOfMonth, timeOfDay(time)),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    Text(runSentence(run), style = MaterialTheme.typography.bodyMedium)
+                if (apps.isEmpty()) {
+                    item { Line(stringResource(R.string.feature_senior_home_impl_history_apps_empty)) }
                 }
-                HorizontalDivider()
+                items(apps, key = { it.packageName }) { app -> AppRow(app) }
+                item { Section(stringResource(R.string.feature_senior_home_impl_history_runs)) }
+                if (state.runs.isEmpty()) {
+                    item { Line(stringResource(R.string.feature_senior_home_impl_history_runs_empty)) }
+                }
+                items(state.runs.take(RUNS_SHOWN)) { run ->
+                    val time = zoned(run.startedAt)
+                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Text(
+                            stringResource(R.string.feature_senior_home_impl_run_time, time.monthValue, time.dayOfMonth, timeOfDay(time)),
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                        )
+                        Text(runSentence(run), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
         }
-        PdOutlinedButton(
-            text = stringResource(R.string.feature_senior_home_impl_back),
-            onClick = onBack,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-        )
+    }
+}
+
+@Composable
+private fun AppRow(app: AppSummary) {
+    val date = runCatching { LocalDate.parse(app.lastDate) }.getOrNull()
+    PdCard(contentPadding = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppIcon(app.packageName, size = 44.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(app.label, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold))
+                Text(
+                    if (date == null) {
+                        stringResource(R.string.feature_senior_home_impl_history_app_total, app.total)
+                    } else {
+                        stringResource(R.string.feature_senior_home_impl_history_app_row, app.total, date.monthValue, date.dayOfMonth)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val tags = buildList {
+                    if (app.qualifies) add(stringResource(R.string.feature_senior_home_impl_history_tag_ad))
+                    if (!app.installed) add(stringResource(R.string.feature_senior_home_impl_history_tag_removed))
+                }
+                if (tags.isNotEmpty()) {
+                    Text(tags.joinToString(" · "), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
     }
 }
 
@@ -122,8 +162,6 @@ internal fun ScanHistoryScreen(state: ScanHistoryUiState, onBack: () -> Unit, mo
 private fun runSentence(run: ScanRun): String = when (run.result) {
     ScanResult.OK -> when {
         run.quarantined -> stringResource(R.string.feature_senior_home_impl_run_quarantined)
-        run.holdCount > 0 ->
-            stringResource(R.string.feature_senior_home_impl_run_ok_hold, run.transitionCount, run.storedCount, run.holdCount)
         else -> stringResource(R.string.feature_senior_home_impl_run_ok, run.transitionCount, run.storedCount)
     }
     ScanResult.NO_PERMISSION -> stringResource(R.string.feature_senior_home_impl_run_no_permission)
@@ -138,7 +176,7 @@ private fun Section(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp).semantics { heading() },
+        modifier = Modifier.fillMaxWidth().padding(top = 14.dp).semantics { heading() },
     )
 }
 

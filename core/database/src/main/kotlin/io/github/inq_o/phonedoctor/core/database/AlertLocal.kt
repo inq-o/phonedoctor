@@ -185,6 +185,14 @@ interface AllowEntryDao {
     @Query("SELECT createdAt FROM allow_entry WHERE packageName = :packageName AND signingCertSha256 = :cert AND versionCode = :versionCode")
     suspend fun allowedAt(packageName: String, cert: String, versionCode: Long): Long?
 
+    /** 그 판을 누가 허용했는지 (보호자 이름 또는 시니어 본인 표시). 허용하지 않은 판이면 null */
+    @Query("SELECT allowedBy FROM allow_entry WHERE packageName = :packageName AND signingCertSha256 = :cert AND versionCode = :versionCode")
+    suspend fun allowedBy(packageName: String, cert: String, versionCode: Long): String?
+
+    /** [allowedBy]가 남긴 허용 목록 (시니어 본인이 [계속 쓸게요]로 남긴 것을 설정에서 되돌릴 수 있게) */
+    @Query("SELECT * FROM allow_entry WHERE allowedBy = :allowedBy ORDER BY createdAt DESC")
+    fun observeBy(allowedBy: String): Flow<List<AllowEntryEntity>>
+
     @Query("DELETE FROM allow_entry WHERE packageName = :packageName AND signingCertSha256 = :cert AND versionCode = :versionCode")
     suspend fun delete(packageName: String, cert: String, versionCode: Long)
 }

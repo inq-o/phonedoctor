@@ -60,6 +60,29 @@ class AppDetailFamilyTest {
     private fun vm(saved: SavedStateHandle = SavedStateHandle()) = AppDetailViewModel(1, saved, repository, uninstaller, FakeNotifier(), sync)
 
     @Test
+    fun keepOnlyForRequestsNotSentToFamily() = runTest(dispatcher) {
+        // 가족에게 보낸 요청은 [계속 쓸게요]가 없다 (가족 답을 기다리거나 따름)
+        alert.value = alert(AlertFamilyState(null, null, null, closed = false))
+        val sent = vm()
+        backgroundScope.launch { sent.uiState.collect {} }
+        advanceUntilIdle()
+        assertFalse((sent.uiState.value as AppDetailUiState.Ready).canKeep)
+        sent.keep()
+        advanceUntilIdle()
+        assertTrue(repository.kept.isEmpty())
+        // 가족에게 보내지 않은 요청은 허용 목록에 넣고 닫는다. 화면은 본인이 정한 것으로 보인다
+        alert.value = alert(null)
+        val solo = vm()
+        backgroundScope.launch { solo.uiState.collect {} }
+        advanceUntilIdle()
+        solo.keep()
+        advanceUntilIdle()
+        assertEquals(listOf(1L), repository.kept)
+        alert.value = alert(null, outcome = AlertOutcome.ALLOWED)
+        assertEquals(AppDetailUiState.Allowed(null, null, bySelf = true), solo.uiState.value)
+    }
+
+    @Test
     fun cancelLostWithTheProcessIsStillDeclinedOnReturn() = runTest(dispatcher) {
         // 삭제 창이 떠 있는 동안 프로세스가 끝나 결과 방송을 못 받음: 저장된 상태로 돌아와 아직 있으면 취소로 본다
         alert.value = alert(AlertFamilyState(FamilyDecision.RECOMMEND_UNINSTALL, "민지", null, closed = false))
@@ -190,6 +213,10 @@ class AppDetailFamilyTest {
             outcomes += outcome
         }
         override suspend fun confirmRemoved(id: Long, requested: Boolean): Boolean? = false
+        val kept = mutableListOf<Long>()
+        override suspend fun keep(id: Long) {
+            kept += id
+        }
     }
 
     private class FakeUninstaller : AppUninstaller {
