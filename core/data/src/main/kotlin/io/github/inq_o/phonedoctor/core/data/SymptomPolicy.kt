@@ -3,6 +3,8 @@ package io.github.inq_o.phonedoctor.core.data
 import io.github.inq_o.phonedoctor.core.database.SymptomTime
 import io.github.inq_o.phonedoctor.core.model.AlertOutcome
 import io.github.inq_o.phonedoctor.core.model.AlertStatus
+import io.github.inq_o.phonedoctor.core.usage.detector.Detector
+import io.github.inq_o.phonedoctor.core.usage.detector.UsageEvent
 
 /**
  * 하루 근거 한 줄. [burst]는 [SymptomPolicy.BURST_WINDOW_MS] 안에 몰린 최대 횟수, [adScreens]는 광고 회사 화면([AdScreens])으로 뜬 횟수
@@ -93,6 +95,16 @@ object SymptomPolicy {
 
     /** 화면이 뜬 [at] 앞뒤에 같은 앱의 사용자 상호작용([interactions], 정렬 안 해도 됨)이 있으면 알림을 누른 것으로 본다 */
     fun tapped(at: Long, interactions: List<Long>): Boolean = interactions.any { it in (at - TAP_BEFORE_MS)..(at + TAP_AFTER_MS) }
+
+    /**
+     * 사용 기록을 읽기 시작할 시각: 판정 범위 시작 [from]보다 [TAP_BEFORE_MS] 앞.
+     * 직전 검사 끝 무렵에 알림을 누르고 다음 검사 범위에서 화면이 뜨면, 누른 기록이 이번 조회에 있어야 [tapped]가 짝지을 수 있다
+     */
+    fun tapQueryStart(from: Long): Long = maxOf(0L, from - TAP_BEFORE_MS)
+
+    /** [tapQueryStart]부터 읽은 [events]를 판정기에 넘길 것([from] 이후, 앞당기기 전과 같은 범위)과 앱별 상호작용 시각(읽은 범위 전체)으로 나눈다 */
+    fun splitTapWindow(events: List<UsageEvent>, from: Long): Pair<List<UsageEvent>, Map<String, List<Long>>> =
+        events.filter { it.ts >= from } to events.filter { it.type == Detector.USER_INTERACTION }.groupBy({ it.pkg }, { it.ts })
 
     /**
      * [days]는 날짜 오름차순의 하루 근거. 열린 요청이 있으면 그 요청이 열린 날부터, 없으면 이번에 새로 센 날부터다.
