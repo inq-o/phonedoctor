@@ -50,7 +50,7 @@ data class AlertFamilyState(
 }
 
 /**
- * 살펴본 기록의 앱별 하루 횟수. [qualifies]는 그날 확인 요청 기준(짧은 시간 반복·광고 화면·안전망)을 넘었는지,
+ * 검사 기록의 앱별 하루 횟수. [qualifies]는 그날 확인 요청 기준(짧은 시간 반복·광고 화면·안전망)을 넘었는지,
  * [installed]는 지금도 이 폰에 있는지 (지운 앱은 "지운 앱"으로 표시)
  */
 data class DailyAppCount(

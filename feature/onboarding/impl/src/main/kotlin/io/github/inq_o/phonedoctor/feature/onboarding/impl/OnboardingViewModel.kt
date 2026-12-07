@@ -44,7 +44,7 @@ data class OnboardingUiState(
     val index: Int = 0,
     val usageAccessGranted: Boolean = false,
     val finished: Boolean = false,
-    /** 끝낼 때 [가족 연결하기]를 눌렀으면 true. 홈 위에 연결 코드 화면을 연다 */
+    /** 끝낼 때 [가족 연결]을 눌렀으면 true. 홈 위에 연결 코드 화면을 연다 */
     val connectFamily: Boolean = false,
 ) {
     val step: OnboardingStep get() = steps[index]
@@ -109,7 +109,7 @@ class OnboardingViewModel @Inject constructor(
 
     /**
      * 사용 기록 보기를 켜지 않아도 끝낼 수 있다. 홈에서 다시 안내한다 (US11 인수 조건 4).
-     * [connectFamily]: 마지막 단계에서 [가족 연결하기]를 누름. 연결 코드는 홈으로 넘어간 뒤 그 화면이 받는다
+     * [connectFamily]: 마지막 단계에서 [가족 연결]을 누름. 연결 코드는 홈으로 넘어간 뒤 그 화면이 받는다
      */
     fun finish(connectFamily: Boolean = false) {
         if (finishing) return

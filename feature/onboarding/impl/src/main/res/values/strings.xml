@@ -2,7 +2,7 @@
 <resources>
     <string name="feature_onboarding_impl_role_title">어느 폰을 지킬까요?</string>
     <string name="feature_onboarding_impl_role_senior">이 폰을 지켜요</string>
-    <string name="feature_onboarding_impl_role_senior_body">이 폰에 깔린 앱을 살펴보고, 광고를 띄우거나 위험한 앱을 찾으면 알려 드려요.</string>
+    <string name="feature_onboarding_impl_role_senior_body">이 폰에 깔린 앱을 검사하고, 광고를 띄우거나 위험한 앱을 찾으면 알려 드려요.</string>
     <string name="feature_onboarding_impl_role_guardian">가족 폰을 지켜요</string>
     <string name="feature_onboarding_impl_role_guardian_body">지켜볼 폰에 확인이 필요한 앱이 생기면 이 폰으로 알려 드려요. 지켜볼 폰에도 폰주치의를 깔고 연결해야 해요.</string>
 
@@ -15,13 +15,13 @@
     <string name="feature_onboarding_impl_disclosure_body_3_stats">살펴본 내용은 이 폰 안에서 판정해요. 다음 단계의 \"판정 개선 돕기\"를 켠 경우에만, 쓰지 않았는데 화면에 뜬 앱의 이름·화면 이름·횟수를 익명으로 보내요. 앱 목록, 사진, 문자, 위치는 보내지 않아요.</string>
     <string name="feature_onboarding_impl_disclosure_body_3_family">가족과 연결하기 전에는 살펴본 내용을 폰 밖으로 보내지 않아요. 가족과 연결하면 광고를 띄우거나 위험한 앱을 찾았을 때 그 앱의 이름과 이유만 연결한 가족에게 보내요. 다른 앱 목록, 사용 기록, 사진, 문자, 위치는 보내지 않아요.</string>
     <string name="feature_onboarding_impl_disclosure_body_4_stats">뒤에 나오는 \"판정 개선 돕기\"를 켜면, 쓰지 않았는데 화면에 뜬 앱의 이름·화면 이름·횟수도 익명으로 보내요.</string>
-    <string name="feature_onboarding_impl_disclosure_agree">알겠어요</string>
+    <string name="feature_onboarding_impl_disclosure_agree">확인</string>
     <string name="feature_onboarding_impl_privacy_open">개인정보처리방침 보기</string>
 
     <string name="feature_onboarding_impl_notification_title">알림을 켜 주세요</string>
     <string name="feature_onboarding_impl_notification_body">확인이 필요한 앱을 찾으면 알림으로 알려 드려요.</string>
     <string name="feature_onboarding_impl_notification_allow">알림 켜기</string>
-    <string name="feature_onboarding_impl_later">나중에 할게요</string>
+    <string name="feature_onboarding_impl_later">나중에</string>
 
     <string name="feature_onboarding_impl_usage_title">사용 기록 보기를 켜 주세요</string>
     <string name="feature_onboarding_impl_usage_body">어떤 앱이 광고를 띄웠는지 찾으려면 필요해요.</string>
@@ -29,12 +29,12 @@
     <string name="feature_onboarding_impl_usage_open">설정 열기</string>
     <string name="feature_onboarding_impl_usage_granted_title">켜졌어요</string>
     <string name="feature_onboarding_impl_usage_granted_body">이제 광고를 띄우는 앱을 찾을 수 있어요.</string>
-    <string name="feature_onboarding_impl_start">시작하기</string>
+    <string name="feature_onboarding_impl_start">시작</string>
     <string name="feature_onboarding_impl_site_access_title">(선택) 사이트 광고 알림도 찾을까요?</string>
     <string name="feature_onboarding_impl_site_access_body">인터넷 사이트가 보내는 광고 알림을 찾아, 버튼 하나로 그 사이트 알림만 끄게 도와 드려요. 그러려면 "알림 접근"을 허용해 주세요.</string>
     <string name="feature_onboarding_impl_site_access_scope">허용해도 Chrome 사이트 알림만 살펴봐요. 카카오톡·문자 같은 다른 앱 알림은 보지 않고 바로 버려요. 살펴본 내용은 이 폰 밖으로 보내지 않아요.</string>
     <string name="feature_onboarding_impl_site_access_optional">지금 하지 않아도 설정에서 언제든 할 수 있어요.</string>
-    <string name="feature_onboarding_impl_site_access_open">허용하러 가기</string>
+    <string name="feature_onboarding_impl_site_access_open">설정 열기</string>
     <string name="feature_onboarding_impl_site_access_granted_body">이제 광고 알림을 보내는 사이트를 찾으면 알려 드려요.</string>
     <string name="feature_onboarding_impl_next">다음</string>
 
@@ -42,11 +42,11 @@
     <string name="feature_onboarding_impl_stats_body">쓰지 않았는데 화면에 뜬 앱의 이름·화면 이름·횟수를 하루 한 번 익명으로 보내요. 전화나 결제처럼 잘못 잡힌 화면을 찾아 고치는 데 써요.</string>
     <string name="feature_onboarding_impl_stats_scope">누가 보냈는지는 남지 않아요. 사진·문자·연락처·위치와 설치된 앱 목록은 보내지 않아요.</string>
     <string name="feature_onboarding_impl_stats_later">설정의 \"판정 개선 돕기\"에서 언제든 바꿀 수 있어요.</string>
-    <string name="feature_onboarding_impl_stats_yes">도울게요</string>
-    <string name="feature_onboarding_impl_stats_no">안 할게요</string>
+    <string name="feature_onboarding_impl_stats_yes">동의</string>
+    <string name="feature_onboarding_impl_stats_no">동의 안 함</string>
     <string name="feature_onboarding_impl_family_title">가족과 연결할까요?</string>
     <string name="feature_onboarding_impl_family_body">가족 폰과 연결하면 확인이 필요한 앱이 생겼을 때 가족에게도 알려요. 가족이 지우자고 하면 이 폰에서 알려 드려요.</string>
     <string name="feature_onboarding_impl_family_scope">연결하면 그 앱의 이름과 이유만 가족에게 보내요. 다른 앱 목록·사용 기록·사진·문자·위치는 보내지 않아요.</string>
     <string name="feature_onboarding_impl_family_later">지금 하지 않아도 홈 화면의 [가족] 버튼에서 언제든 할 수 있어요.</string>
-    <string name="feature_onboarding_impl_family_connect">가족 연결하기</string>
+    <string name="feature_onboarding_impl_family_connect">가족 연결</string>
 </resources>

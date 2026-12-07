@@ -49,15 +49,15 @@ interface SymptomRepository {
     suspend fun installedAt(id: Long): Long? = null
 
     /**
-     * 시니어가 [계속 쓸게요]를 누름 (가족에게 보내지 않은 요청만). 이 판을 허용 목록에 넣고 요청을 닫는다.
+     * 시니어가 [계속 사용]을 누름 (가족에게 보내지 않은 요청만). 이 판을 허용 목록에 넣고 요청을 닫는다.
      * 같은 판은 다시 묻지 않고, 앱이 업데이트되면 새로 센다 (FR-007 허용과 같은 규칙)
      */
     suspend fun keep(id: Long) = Unit
 
-    /** 시니어가 [계속 쓸게요]로 남긴 앱 중 아직 이 폰에 있는 것 (설정에서 되돌리기) */
+    /** 시니어가 [계속 사용]으로 남긴 앱 중 아직 이 폰에 있는 것 (설정에서 되돌리기) */
     val keptApps: Flow<List<KeptApp>> get() = flowOf(emptyList())
 
-    /** [계속 쓸게요]를 되돌린다: 다음 검사부터 이 판도 다시 센다 */
+    /** [계속 사용]을 되돌린다: 다음 검사부터 이 판도 다시 센다 */
     suspend fun unkeep(app: KeptApp) = Unit
 
     /** 삭제 시도의 결과를 남긴다. 실패는 요청을 닫지 않는다 */
@@ -176,11 +176,11 @@ class DefaultSymptomRepository @Inject constructor(
     }
 }
 
-/** 시니어가 [계속 쓸게요]로 남긴 앱 (허용 목록 한 줄) */
+/** 시니어가 [계속 사용]으로 남긴 앱 (허용 목록 한 줄) */
 data class KeptApp(val packageName: String, val signingCertSha256: String, val versionCode: Long, val label: String)
 
 /**
- * 허용 목록의 allowedBy: 보호자가 아니라 시니어 본인이 [계속 쓸게요]로 남긴 줄.
+ * 허용 목록의 allowedBy: 보호자가 아니라 시니어 본인이 [계속 사용]으로 남긴 줄.
  * 보호자 줄은 보호자 표시 이름을 넣는다. 이름이 우연히 이 값과 같으면 저장할 때 바꾼다 ([guardianAllowedBy])
  */
 const val KEPT_BY_SENIOR = ":self:"

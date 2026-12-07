@@ -22,12 +22,12 @@ import kotlinx.coroutines.launch
 sealed interface LinkWaitingUiState {
     val seniorName: String
 
-    /** 시니어가 [연결할게요]를 누르기를 기다림 */
+    /** 시니어가 [연결]을 누르기를 기다림 */
     data class Waiting(override val seniorName: String) : LinkWaitingUiState
 
     data class Connected(override val seniorName: String) : LinkWaitingUiState
 
-    /** 시니어가 [안 할래요]를 눌렀거나 연결이 없어짐 */
+    /** 시니어가 [연결 안 함]을 눌렀거나 연결이 없어짐 */
     data class Declined(override val seniorName: String) : LinkWaitingUiState
 }
 

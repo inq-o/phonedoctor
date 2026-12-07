@@ -446,7 +446,7 @@ internal fun outcomeToSend(local: AlertOutcome, serverStatus: String?, decision:
     if (serverStatus == SERVER_RESOLVED || serverStatus == SERVER_EXPIRED) return null
     val removed = local == AlertOutcome.UNINSTALLED || local == AlertOutcome.ALREADY_REMOVED || local == AlertOutcome.VERSION_CHANGED
     return when (decision) {
-        // 보호자 답 전에 지움 (시니어가 [지금 지울래요]를 누름 포함). 기록한 판은 이 폰에서 없어졌다
+        // 보호자 답 전에 지움 (시니어가 [지금 삭제]를 누름 포함). 기록한 판은 이 폰에서 없어졌다
         null -> if (removed) NetworkOutcomeType.ALREADY_REMOVED else null
         FamilyDecision.RECOMMEND_UNINSTALL -> when (local) {
             AlertOutcome.UNINSTALLED -> NetworkOutcomeType.UNINSTALLED

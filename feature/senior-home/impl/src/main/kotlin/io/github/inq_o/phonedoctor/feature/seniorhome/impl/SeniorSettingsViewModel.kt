@@ -41,7 +41,7 @@ data class SeniorSettingsUiState(
     /** 판정 개선 돕기를 쓸 수 있는 빌드, 켜져 있는지 */
     val statsAvailable: Boolean = false,
     val statsEnabled: Boolean = false,
-    /** [계속 쓸게요]로 목록에서 내린 앱. 잘못 눌렀을 때 되돌릴 수 있게 */
+    /** [계속 사용]으로 목록에서 내린 앱. 잘못 눌렀을 때 되돌릴 수 있게 */
     val keptApps: List<KeptApp> = emptyList(),
 )
 
@@ -67,7 +67,7 @@ class SeniorSettingsViewModel @Inject constructor(
         viewModelScope.launch { symptoms.keptApps.collect { kept -> state.update { it.copy(keptApps = kept) } } }
     }
 
-    /** [계속 쓸게요] 되돌리기 */
+    /** [계속 사용] 되돌리기 */
     fun unkeep(app: KeptApp) {
         viewModelScope.launch { symptoms.unkeep(app) }
     }

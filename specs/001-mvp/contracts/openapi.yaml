@@ -208,7 +208,7 @@ paths:
       summary: 내 기기의 연결 목록 (시니어·보호자 공통)
       description: |
         - 만든 순서. 해제한 연결(revoked)도 포함하므로 필요하면 `status`로 거름
-        - 시니어 기기 상태(`lastSeenAt`·`lastCheckedAt`·`protection`)는 확정된(active) 링크에만 실림. 시니어가 "연결할게요"를 누르기 전에는 보호자에게 보이지 않게
+        - 시니어 기기 상태(`lastSeenAt`·`lastCheckedAt`·`protection`)는 확정된(active) 링크에만 실림. 시니어가 "연결"을 누르기 전에는 보호자에게 보이지 않게
       parameters:
         - name: status
           in: query
@@ -238,7 +238,7 @@ paths:
     post:
       tags: [pairing]
       operationId: confirmLink
-      summary: (시니어) "연결할게요" — pending → active. 거절은 DELETE
+      summary: (시니어) "연결" — pending → active. 거절은 DELETE
       description: |
         - 이미 active인 링크를 다시 확정하면 200 + 현재 Link (응답 유실 뒤 outbox 재전송이 실패로 보이지 않게). LINK_ACTIVATED 푸시는 처음 한 번만
       parameters:

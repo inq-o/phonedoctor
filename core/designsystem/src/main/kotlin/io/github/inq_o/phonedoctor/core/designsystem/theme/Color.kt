@@ -19,7 +19,7 @@ package io.github.inq_o.phonedoctor.core.designsystem.theme
 import androidx.compose.ui.graphics.Color
 
 // ux-flows.md §5 디자인 토큰 (2026-12 "차분한 진료실"). 대비는 WCAG 상대 휘도 공식으로 계산한 값
-// 강조색은 짙은 청록 하나. 빨강은 진짜 오류에만 쓰고 [지우기]도 청록이다 (지우기는 이 앱의 주요 행동이지 위험이 아님)
+// 강조색은 짙은 청록 하나. 빨강은 진짜 오류에만 쓰고 [삭제]도 청록이다 (지우기는 이 앱의 주요 행동이지 위험이 아님)
 val Primary = Color(0xFF0E5C55) // 흰 바탕 7.8:1, 회백 바탕 7.1:1
 val OnPrimary = Color(0xFFFFFFFF)
 val Safe = Color(0xFF1E7A5C)

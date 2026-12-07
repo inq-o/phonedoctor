@@ -28,7 +28,7 @@
 
     <!-- O-G2 -->
     <string name="feature_guardian_impl_code_title">연결 코드 6자리를 입력해 주세요</string>
-    <string name="feature_guardian_impl_code_body">지켜볼 폰의 폰주치의에서 [가족 연결하기]를 누르면 코드와 QR이 나와요. 코드를 입력하거나 [QR 찍기]로 읽어 주세요.</string>
+    <string name="feature_guardian_impl_code_body">지켜볼 폰의 폰주치의에서 [가족 연결]을 누르면 코드와 QR이 나와요. 코드를 입력하거나 [QR 찍기]로 읽어 주세요.</string>
     <string name="feature_guardian_impl_code_label">연결 코드</string>
     <string name="feature_guardian_impl_code_scan">QR 찍기</string>
     <string name="feature_guardian_impl_code_submit">연결 요청 보내기</string>
@@ -39,7 +39,7 @@
     <string name="feature_guardian_impl_code_limit">상대 폰에 연결된 보호자가 이미 3명이에요. 상대 폰에서 다른 연결을 끊어야 연결할 수 있어요.</string>
     <string name="feature_guardian_impl_code_too_many">코드를 여러 번 넣어서 잠시 막혔어요. 1분쯤 뒤에 다시 넣어 주세요.</string>
     <string name="feature_guardian_impl_code_too_many_wait">코드를 여러 번 넣어서 잠시 막혔어요. %1$d초 뒤에 다시 넣어 주세요.</string>
-    <string name="feature_guardian_impl_code_not_pairing_qr">폰주치의 연결 QR이 아니에요. 상대 폰의 [가족 연결하기] 화면에 나온 QR을 찍어 주세요.</string>
+    <string name="feature_guardian_impl_code_not_pairing_qr">폰주치의 연결 QR이 아니에요. 상대 폰의 [가족 연결] 화면에 나온 QR을 찍어 주세요.</string>
     <string name="feature_guardian_impl_code_scan_failed">QR을 읽지 못했어요. 숫자 6자리를 직접 넣어 주세요.</string>
 
     <!-- O-G3 -->
