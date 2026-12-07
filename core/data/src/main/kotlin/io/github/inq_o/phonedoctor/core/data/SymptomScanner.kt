@@ -104,11 +104,14 @@ class SymptomScanner @Inject constructor(
                 clock.wall - WARMUP_MS, if (saved == null) "install" else "schema", clock.wall, clock.elapsed, clock.bootCount,
             )
             val (from, to) = Detector.queryRange(state, clock.wall, clock.elapsed, clock.bootCount)
-            val events = try {
-                source.query(from, to)
+            // 알림 누름 판단용으로 [TAP_BEFORE_MS]만큼 앞에서부터 읽고, 판정기에는 전과 같은 범위만 넘긴다
+            val read = try {
+                source.query(SymptomPolicy.tapQueryStart(from), to)
             } catch (e: SecurityException) {
                 return skipped(ScanResult.NO_PERMISSION, "조회 중 권한 꺼짐")
             }
+            val split = read?.let { SymptomPolicy.splitTapWindow(it, from) }
+            val events = split?.first
             // 채우기 조회가 null이면 채우지 못한 상태를 저장하지 않는다. 저장하면 다음 검사가 지난 하루를 판정 대상으로 읽는다
             if (warmup && events == null) return skipped(ScanResult.QUERY_NULL, "warmup")
             val apps = installedApps.snapshot()
@@ -122,7 +125,7 @@ class SymptomScanner @Inject constructor(
 
             val rows = if (warmup) emptyList() else result.rows
             // 알림을 눌러 뜬 화면은 세지 않는다 (판정기는 앞 3초의 상호작용만 봄. 잠금 화면 알림·갤럭시의 늦은 기록을 여기서 거름)
-            val interactions = events.orEmpty().filter { it.type == Detector.USER_INTERACTION }.groupBy({ it.pkg }, { it.ts })
+            val interactions = split?.second.orEmpty()
             val ads = rows.filter { it.outcome == Outcome.AD }.filterNot { SymptomPolicy.tapped(it.ts, interactions[it.pkg].orEmpty()) }
             // 판정할 때 설치돼 있던 판이 확인된 것만 앱에 귀속한다. 그사이 지워졌거나 업데이트된 앱의 전환은 버린다
             val attributable = ads.filter { it.metaValidity == MetaValidity.VERIFIED && it.pkg != installedApps.ownPackageName }

@@ -3,6 +3,8 @@ package io.github.inq_o.phonedoctor.core.data
 import io.github.inq_o.phonedoctor.core.database.SymptomTime
 import io.github.inq_o.phonedoctor.core.model.AlertOutcome
 import io.github.inq_o.phonedoctor.core.model.AlertStatus
+import io.github.inq_o.phonedoctor.core.usage.detector.Detector
+import io.github.inq_o.phonedoctor.core.usage.detector.UsageEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -141,6 +143,27 @@ class SymptomPolicyTest {
         assertFalse(SymptomPolicy.tapped(20_000, listOf(9_999)))
         assertFalse(SymptomPolicy.tapped(10_000, listOf(11_001)))
         assertFalse(SymptomPolicy.tapped(10_000, emptyList()))
+    }
+
+    @Test
+    fun tapWindow_interactionJustBeforeQueryStart() {
+        // 직전 검사가 from에서 끝났고, 그 5초 전에 알림을 눌러 다음 검사 범위 2초에 화면이 떴다
+        val from = 100_000L
+        val start = SymptomPolicy.tapQueryStart(from)
+        assertEquals(90_000L, start)
+        val read = listOf(
+            UsageEvent(80_000, Detector.USER_INTERACTION, "a"), // 앞당긴 범위보다도 앞: 조회에 안 들어옴(가정)
+            UsageEvent(95_000, Detector.USER_INTERACTION, "a"),
+            UsageEvent(96_000, Detector.RESUMED, "b", "B"),
+            UsageEvent(102_000, Detector.RESUMED, "a", "A"),
+        ).filter { it.ts >= start }
+        val (events, interactions) = SymptomPolicy.splitTapWindow(read, from)
+        // 판정기에는 앞당기기 전과 같은 범위만
+        assertEquals(listOf(102_000L), events.map { it.ts })
+        // 앞당긴 범위의 누름으로 다음 검사 첫 화면을 알림 누름으로 본다
+        assertTrue(SymptomPolicy.tapped(102_000, interactions["a"].orEmpty()))
+        assertFalse(SymptomPolicy.tapped(102_000, interactions["b"].orEmpty()))
+        assertEquals(0L, SymptomPolicy.tapQueryStart(3_000))
     }
 
     @Test
