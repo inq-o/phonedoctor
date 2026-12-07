@@ -150,13 +150,13 @@ internal fun SeniorHomeScreen(
         centered = false,
         topBar = { BrandHeader(stringResource(R.string.feature_senior_home_impl_app_name)) },
         // 누르는 영역(주요 버튼 + 메뉴 칸)은 아래쪽에 두되 고정하지 않는다: 큰 글꼴에서 위 상태·앱 카드를 가리지 않고 같이 스크롤 (§2 예외).
-        // [켜러 가기]는 메뉴 칸 위 (읽는 순서: 상태 문장 → 주요 버튼 → 나머지, §7). 칸의 자리와 이름은 상태가 바뀌어도 그대로 (원칙 2)
+        // [설정 열기]는 메뉴 칸 위 (읽는 순서: 상태 문장 → 주요 버튼 → 나머지, §7). 칸의 자리와 이름은 상태가 바뀌어도 그대로 (원칙 2)
         footer = {
             if (state is SeniorHomeUiState.UsageAccessOff) {
                 PdPrimaryButton(stringResource(R.string.feature_senior_home_impl_usage_open), onOpenUsageSettings)
             }
-            // 확인할 앱이 있으면 주요 행동은 위의 앱 카드, 광고 찾기가 꺼져 있으면 [켜러 가기]다 (한 화면에 주요 행동 하나).
-            // 광고 찾기가 꺼져 있거나 불러오는 중이면 [지금 살펴보기]는 눌러도 할 일이 없어 끈다 (자리와 이름은 그대로)
+            // 확인할 앱이 있으면 주요 행동은 위의 앱 카드, 광고 찾기가 꺼져 있으면 [설정 열기]다 (한 화면에 주요 행동 하나).
+            // 광고 찾기가 꺼져 있거나 불러오는 중이면 [지금 검사]는 눌러도 할 일이 없어 끈다 (자리와 이름은 그대로)
             HomeMenu(
                 scanFilled = ready != null && ready.alerts.isEmpty(),
                 scanEnabled = ready != null && !ready.scanning,

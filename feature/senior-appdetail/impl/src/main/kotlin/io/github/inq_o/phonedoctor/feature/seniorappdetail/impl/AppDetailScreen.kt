@@ -103,7 +103,7 @@ internal fun AppDetailScreen(
                     second = { PdOutlinedButton(stringResource(R.string.feature_senior_appdetail_impl_uninstall_now), onUninstall, it) },
                 )
                 // 버튼 쌍: 왼쪽 물러나기, 오른쪽 지우기. 바로 뒤에 뜨는 시스템 삭제 창 [취소 | 확인]과 같은 순서.
-                // [지우기]는 빨강이 아니라 주요 색이다: 빨강은 진짜 오류에만 (2026-12 디자인 개편, 조사 근거는 ux-flows §5)
+                // [삭제]는 빨강이 아니라 주요 색이다: 빨강은 진짜 오류에만 (2026-12 디자인 개편, 조사 근거는 ux-flows §5)
                 state is AppDetailUiState.Ready -> PdButtonPair(
                     first = {
                         if (state.canKeep) {
@@ -240,14 +240,7 @@ private fun Evidence(state: AppDetailUiState.Ready) {
             Spacer(Modifier.height(10.dp))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.times.take(MAX_TIMES).forEach { at ->
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(TimeFormat.format(zoned(at)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                        Text(
-                            stringResource(R.string.feature_senior_appdetail_impl_time_shown),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    Text(TimeFormat.format(zoned(at)), style = MaterialTheme.typography.bodyMedium)
                 }
                 if (state.times.size > MAX_TIMES) {
                     Text(

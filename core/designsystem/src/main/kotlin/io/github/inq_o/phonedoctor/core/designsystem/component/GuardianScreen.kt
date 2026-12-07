@@ -207,7 +207,7 @@ fun GuardianBadge(text: String, color: BadgeColor, modifier: Modifier = Modifier
     }
 }
 
-/** 보호자 화면의 주요 버튼 (48dp). [danger]는 확인창 밖에서 쓰지 않는다 (빨간 채움은 시니어 [지우기]에만, ux-flows §1) */
+/** 보호자 화면의 주요 버튼 (48dp). [danger]는 확인창 밖에서 쓰지 않는다 (빨간 채움은 시니어 [삭제]에만, ux-flows §1) */
 @Composable
 fun GuardianPrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false) {
     Button(

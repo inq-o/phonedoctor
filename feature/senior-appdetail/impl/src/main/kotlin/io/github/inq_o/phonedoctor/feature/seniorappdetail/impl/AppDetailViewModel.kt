@@ -63,13 +63,13 @@ sealed interface AppDetailUiState {
         val familyRecommends: Boolean get() = alert.family?.decision == FamilyDecision.RECOMMEND_UNINSTALL
 
         /**
-         * [계속 쓸게요]를 보여 줄지: 가족에게 보내지 않은 요청만. 가족에게 보낸 요청은 가족 답을 기다리거나 따르므로 [나중에]를 둔다.
+         * [계속 사용]을 보여 줄지: 가족에게 보내지 않은 요청만. 가족에게 보낸 요청은 가족 답을 기다리거나 따르므로 [나중에]를 둔다.
          * 잘못 잡힌 앱(전화·결제 화면 등)을 목록에서 내릴 길이 없던 문제 (2026-12 QA)
          */
         val canKeep: Boolean get() = alert.family == null
     }
 
-    /** 보호자가 [괜찮은 앱이에요]로 허용함 (F1 끝 주석). [bySelf]면 시니어가 [계속 쓸게요]를 누름 */
+    /** 보호자가 [괜찮은 앱이에요]로 허용함 (F1 끝 주석). [bySelf]면 시니어가 [계속 사용]을 누름 */
     data class Allowed(val guardianName: String?, val message: String? = null, val bySelf: Boolean = false) : AppDetailUiState
 }
 
@@ -149,7 +149,7 @@ class AppDetailViewModel @AssistedInject constructor(
         }
     }
 
-    /** [계속 쓸게요]: 이 판은 다시 묻지 않는다. 가족에게 보낸 요청이면 하지 않는다 */
+    /** [계속 사용]: 이 판은 다시 묻지 않는다. 가족에게 보낸 요청이면 하지 않는다 */
     fun keep() {
         val ready = uiState.value as? AppDetailUiState.Ready ?: return
         if (!ready.canKeep) return

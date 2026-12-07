@@ -61,7 +61,7 @@ class AppDetailFamilyTest {
 
     @Test
     fun keepOnlyForRequestsNotSentToFamily() = runTest(dispatcher) {
-        // 가족에게 보낸 요청은 [계속 쓸게요]가 없다 (가족 답을 기다리거나 따름)
+        // 가족에게 보낸 요청은 [계속 사용]이 없다 (가족 답을 기다리거나 따름)
         alert.value = alert(AlertFamilyState(null, null, null, closed = false))
         val sent = vm()
         backgroundScope.launch { sent.uiState.collect {} }

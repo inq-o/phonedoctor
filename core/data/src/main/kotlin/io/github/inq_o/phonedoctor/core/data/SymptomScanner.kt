@@ -189,7 +189,7 @@ class SymptomScanner @Inject constructor(
         val existing = alertDao.find(app.packageName, app.signingCertSha256, app.versionCode)
         // 보호자가 괜찮다고 한 판 (FR-007): 시니어에게 묻지 않고, 기준을 넘으면 보호자에게 알림 전용(notice)으로 한 번만 알린다
         allowDao.allowedAt(app.packageName, app.signingCertSha256, app.versionCode)?.let { allowedAt ->
-            // 시니어가 [계속 쓸게요]로 남긴 판은 보호자 허용이 아니므로 보호자 알림(notice)도 만들지 않는다. 되돌리면 다시 센다
+            // 시니어가 [계속 사용]으로 남긴 판은 보호자 허용이 아니므로 보호자 알림(notice)도 만들지 않는다. 되돌리면 다시 센다
             if (allowDao.allowedBy(app.packageName, app.signingCertSha256, app.versionCode) == KEPT_BY_SENIOR) return null
             return notice(app, existing, allowedAt, now)
         }

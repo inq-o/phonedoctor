@@ -2,14 +2,13 @@
 <resources>
     <string name="feature_senior_appdetail_impl_reasons_title">쓰지 않을 때 광고를 띄웠어요</string>
     <string name="feature_senior_appdetail_impl_installed">%1$d월 %2$d일에 설치한 앱이에요</string>
-    <string name="feature_senior_appdetail_impl_time_shown">떴어요</string>
     <string name="feature_senior_appdetail_impl_time_more">그 밖에 %1$d번 더</string>
-    <string name="feature_senior_appdetail_impl_hint_before">"지우기를 누르면 휴대폰이 한 번 더 물어봐요. 그때 "</string>
+    <string name="feature_senior_appdetail_impl_hint_before">"삭제를 누르면 휴대폰이 한 번 더 물어봐요. 그때 "</string>
     <string name="feature_senior_appdetail_impl_hint_ok">확인</string>
     <string name="feature_senior_appdetail_impl_hint_after">을 누르세요.</string>
-    <string name="feature_senior_appdetail_impl_keep">계속 쓸게요</string>
-    <string name="feature_senior_appdetail_impl_kept_title">계속 쓰기로 했어요</string>
-    <string name="feature_senior_appdetail_impl_kept_body">이 앱은 다시 묻지 않을게요. 앱이 업데이트되면 그때 다시 살펴볼게요.</string>
+    <string name="feature_senior_appdetail_impl_keep">계속 사용</string>
+    <string name="feature_senior_appdetail_impl_kept_title">계속 사용하기로 했어요</string>
+    <string name="feature_senior_appdetail_impl_kept_body">이 앱은 다시 묻지 않을게요. 앱이 업데이트되면 그때 다시 검사해요.</string>
     <string name="feature_senior_appdetail_impl_reason_today">오늘 광고를 %1$d번 띄웠어요</string>
     <string name="feature_senior_appdetail_impl_reason_date">%1$d월 %2$d일에 광고를 %3$d번 띄웠어요</string>
     <string name="feature_senior_appdetail_impl_reason_days">광고가 뜬 날이 %1$d일이에요</string>
@@ -18,23 +17,23 @@
     <string name="feature_senior_appdetail_impl_family_fallback">가족</string>
     <string name="feature_senior_appdetail_impl_family_recommends">%1$s님이 이 앱을 지우자고 했어요</string>
     <string name="feature_senior_appdetail_impl_family_waiting_title">가족의 답을 기다리고 있어요</string>
-    <string name="feature_senior_appdetail_impl_family_waiting_body">가족에게 이 앱을 알렸어요. 답이 오면 알려 드릴게요. 기다리지 않고 지금 지워도 돼요.</string>
-    <string name="feature_senior_appdetail_impl_uninstall_now">지금 지울래요</string>
+    <string name="feature_senior_appdetail_impl_family_waiting_body">가족에게 이 앱을 알렸어요. 답이 오면 알려 드릴게요. 기다리지 않고 지금 삭제해도 돼요.</string>
+    <string name="feature_senior_appdetail_impl_uninstall_now">지금 삭제</string>
     <string name="feature_senior_appdetail_impl_allowed_title">가족이 괜찮다고 했어요</string>
     <string name="feature_senior_appdetail_impl_allowed_body">%1$s님이 이 앱은 그대로 써도 된다고 했어요. 더 하실 일은 없어요.</string>
 
     <string name="feature_senior_appdetail_impl_later">나중에</string>
-    <string name="feature_senior_appdetail_impl_uninstall">지우기</string>
-    <string name="feature_senior_appdetail_impl_retry">다시 지우기</string>
+    <string name="feature_senior_appdetail_impl_uninstall">삭제</string>
+    <string name="feature_senior_appdetail_impl_retry">다시 삭제</string>
     <string name="feature_senior_appdetail_impl_home">홈으로</string>
 
-    <string name="feature_senior_appdetail_impl_waiting">지우는 창을 열고 있어요</string>
-    <string name="feature_senior_appdetail_impl_still_title">아직 지워지지 않았어요</string>
-    <string name="feature_senior_appdetail_impl_still_body">지우려면 아래 [다시 지우기]를 누르고, 휴대폰이 물으면 확인을 눌러 주세요.</string>
-    <string name="feature_senior_appdetail_impl_failed_title">지우지 못했어요</string>
+    <string name="feature_senior_appdetail_impl_waiting">삭제 창을 열고 있어요</string>
+    <string name="feature_senior_appdetail_impl_still_title">아직 삭제되지 않았어요</string>
+    <string name="feature_senior_appdetail_impl_still_body">삭제하려면 아래 [다시 삭제]를 누르고, 휴대폰이 물으면 확인을 눌러 주세요.</string>
+    <string name="feature_senior_appdetail_impl_failed_title">삭제하지 못했어요</string>
     <string name="feature_senior_appdetail_impl_failed_body">다시 눌러 보세요. 계속 안 되면 가족에게 도와 달라고 해 주세요.</string>
-    <string name="feature_senior_appdetail_impl_removed_title">%1$s 지웠어요</string>
+    <string name="feature_senior_appdetail_impl_removed_title">%1$s 삭제했어요</string>
     <string name="feature_senior_appdetail_impl_removed_body">이제 이 앱의 광고는 뜨지 않아요. 앞으로도 폰주치의가 계속 지켜볼게요.</string>
     <string name="feature_senior_appdetail_impl_gone_title">이미 정리된 앱이에요</string>
-    <string name="feature_senior_appdetail_impl_gone_body">이미 지웠거나 확인이 끝난 앱이에요. 더 하실 일은 없어요.</string>
+    <string name="feature_senior_appdetail_impl_gone_body">이미 삭제했거나 확인이 끝난 앱이에요. 더 하실 일은 없어요.</string>
 </resources>

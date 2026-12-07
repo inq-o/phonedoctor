@@ -234,7 +234,7 @@ fun Route.pairingRoutes(deps: Deps) {
             call.respond(list)
         }
 
-        // (시니어) "연결할게요" pending → active, 보호자에게 LINK_ACTIVATED. 이미 active면 그대로 200, 푸시 없음
+        // (시니어) "연결" pending → active, 보호자에게 LINK_ACTIVATED. 이미 active면 그대로 200, 푸시 없음
         post("/{linkId}/confirm") {
             val linkId = call.parameters["linkId"]!!
             call.idempotent(deps) { caller ->

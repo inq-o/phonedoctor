@@ -189,7 +189,7 @@ interface AllowEntryDao {
     @Query("SELECT allowedBy FROM allow_entry WHERE packageName = :packageName AND signingCertSha256 = :cert AND versionCode = :versionCode")
     suspend fun allowedBy(packageName: String, cert: String, versionCode: Long): String?
 
-    /** [allowedBy]가 남긴 허용 목록 (시니어 본인이 [계속 쓸게요]로 남긴 것을 설정에서 되돌릴 수 있게) */
+    /** [allowedBy]가 남긴 허용 목록 (시니어 본인이 [계속 사용]으로 남긴 것을 설정에서 되돌릴 수 있게) */
     @Query("SELECT * FROM allow_entry WHERE allowedBy = :allowedBy ORDER BY createdAt DESC")
     fun observeBy(allowedBy: String): Flow<List<AllowEntryEntity>>
 

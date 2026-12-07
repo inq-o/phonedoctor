@@ -63,7 +63,7 @@ fun ScanHistoryScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewMod
     ScanHistoryScreen(state, onBack, modifier)
 }
 
-/** 살펴본 기록에 보이는 검사 수. 15분마다 쌓여 길어지면 읽기 어렵다 (2026-12 QA) */
+/** 검사 기록에 보이는 검사 수. 15분마다 쌓여 길어지면 읽기 어렵다 (2026-12 QA) */
 private const val RUNS_SHOWN = 10
 
 /** 한 앱의 최근 7일 */
@@ -74,7 +74,7 @@ private fun summarize(apps: List<DailyAppCount>): List<AppSummary> =
         AppSummary(pkg, days.first().label, days.sumOf { it.count }, days.maxOf { it.date }, days.any { it.qualifies }, days.all { it.installed })
     }.sortedWith(compareByDescending<AppSummary> { it.qualifies }.thenByDescending { it.lastDate }.thenByDescending { it.total })
 
-/** S4 살펴본 기록. 앱별로 묶어 보여 주고, 살펴보지 못한 때(권한 꺼짐·잠금)도 그대로 보여 준다 */
+/** S4 검사 기록. 앱별로 묶어 보여 주고, 살펴보지 못한 때(권한 꺼짐·잠금)도 그대로 보여 준다 */
 @Composable
 internal fun ScanHistoryScreen(state: ScanHistoryUiState, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val apps = remember(state.apps) { summarize(state.apps) }
